@@ -4,12 +4,16 @@
   "description": "",
   "scripts": {
     "dev": "next dev",
-    "build": "prisma generate && next build",
+    "build": "prisma generate && prisma migrate deploy && next build",
     "start": "next start",
     "ingest": "tsx --env-file=.env scripts/ingest.ts",
-    "db:push": "prisma db push",
     "db:seed": "tsx --env-file=.env scripts/seed.ts",
-    "db:seed:videos": "tsx --env-file=.env scripts/seed-videos.ts"
+    "db:seed:videos": "tsx --env-file=.env scripts/seed-videos.ts",
+    "db:migrate:deploy": "prisma migrate deploy",
+    "db:migrate:dev": "prisma migrate dev",
+    "db:generate": "prisma generate",
+    "db:export": "tsx --env-file=.env scripts/export-sqlite.ts",
+    "db:import": "tsx --env-file=.env scripts/import-postgres.ts"
   },
   "author": "",
   "license": "ISC",

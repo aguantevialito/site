@@ -27,9 +27,9 @@ async function claim(now: number): Promise<boolean> {
   const before = new Date(now - LOCK_TIMEOUT_MS);
   // Solo uno gana: la fila se actualiza si no hay una actualizacion en curso (iniciada y sin terminar) o si esta vencida
   const r = await db.$executeRaw`
-    UPDATE IngestState SET startedAt = ${new Date(now)}
-    WHERE id = 1
-      AND (startedAt IS NULL OR finishedAt IS NOT NULL AND finishedAt >= startedAt OR startedAt < ${before})`;
+    UPDATE "IngestState" SET "startedAt" = ${new Date(now)}
+    WHERE "id" = 1
+      AND ("startedAt" IS NULL OR "finishedAt" IS NOT NULL AND "finishedAt" >= "startedAt" OR "startedAt" < ${before})`;
   return r === 1;
 }
 

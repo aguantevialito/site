@@ -15,9 +15,10 @@ export async function getNewsPage(opts: { page: number; q?: string; category?: s
   if (opts.category) where.category = opts.category;
   if (opts.q) {
     where.OR = [
-      { title: { contains: opts.q } },
-      { excerpt: { contains: opts.q } },
-      { body: { contains: opts.q } },
+      // PostgreSQL distingue mayusculas: sin "insensitive" la busqueda dejaria de encontrar resultados que SQLite si encontraba
+      { title: { contains: opts.q, mode: "insensitive" } },
+      { excerpt: { contains: opts.q, mode: "insensitive" } },
+      { body: { contains: opts.q, mode: "insensitive" } },
     ];
   }
   const skip = (opts.historic ? HOME_NEWS_COUNT : 0) + (opts.page - 1) * PAGE_SIZE;

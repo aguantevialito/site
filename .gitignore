@@ -8,3 +8,4 @@ prisma/*.db
 .cache
 
 prisma/*.bak
+prisma/export/
