@@ -1,0 +1,10 @@
+node_modules
+.next
+.env
+next-env.d.ts
+*.tsbuildinfo
+prisma/*.db
+prisma/*.db
+.cache
+
+prisma/*.bak

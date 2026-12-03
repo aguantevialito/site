@@ -1,0 +1,40 @@
+export const SITE_NAME = "Aguante Vialito";
+export const SITE_URL = process.env.SITE_URL ?? "http://localhost:3000";
+export const SITE_DESCRIPTION =
+  "Aguante Vialito: sitio de hinchas del Club Deportivo Arturo Fernández Vial. Noticias, fotos, videos y comunidad aurinegra.";
+
+export type NavItem = { label: string; href: string; children?: NavItem[] };
+
+export const NAV: NavItem[] = [
+  { label: "Inicio", href: "/" },
+  {
+    label: "Club",
+    href: "/club",
+    children: [
+      { label: "Historia", href: "/club/historia" },
+      { label: "Directorio", href: "/club/directorio" },
+      { label: "Palmarés", href: "/club/palmares" },
+      { label: "Estadio", href: "/club/estadio" },
+    ],
+  },
+  { label: "Plantel Profesional", href: "/plantel-profesional" },
+  { label: "Fútbol Joven", href: "/futbol-joven" },
+  { label: "Noticias", href: "/noticias" },
+  {
+    label: "Multimedia",
+    href: "/multimedia",
+    children: [
+      { label: "Videos", href: "/multimedia/videos" },
+      { label: "Galerías", href: "/multimedia/galerias" },
+    ],
+  },
+  { label: "Comunidad", href: "/comunidad" },
+  { label: "Socios", href: "/socios" },
+  { label: "Tienda", href: "/tienda" },
+  { label: "Contacto", href: "/contacto" },
+];
+
+export const IMPLEMENTED = [
+  "/", "/noticias", "/comunidad", "/club", "/club/historia", "/club/directorio", "/club/palmares", "/club/estadio",
+  "/plantel-profesional", "/futbol-joven", "/multimedia", "/multimedia/galerias", "/multimedia/videos", "/socios", "/tienda", "/contacto",
+];

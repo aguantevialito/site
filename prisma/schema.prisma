@@ -1,0 +1,144 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum ArticleStatus {
+  PENDING
+  PUBLISHED
+  FAILED
+  /// Nota repetida: otra del mismo tema es mas relevante y es la que se muestra.
+  DUPLICATE
+}
+
+model Article {
+  id                  String        @id @default(cuid())
+  // Noticia original (siempre se conserva)
+  sourceUrl           String        @unique
+  sourceName          String
+  titleHash           String        @unique
+  originalTitle       String
+  originalSnippet     String
+  originalPublishedAt DateTime
+  // Version reescrita
+  title               String?
+  slug                String?       @unique
+  excerpt             String?
+  body                String?
+  metaDescription     String?
+  keywords            String        @default("")
+  category            String?
+  aiGenerated         Boolean       @default(false)
+  featured            Boolean       @default(false)
+  /// Imagen principal de la nota original (og:image) y credito al medio
+  imageUrl            String?
+  imageCredit         String?
+  /// De donde sale la fecha: feed | sitemap | pagina | google
+  dateSource          String        @default("google")
+  /// true si la fecha viene del propio medio y fue contrastada; false si solo la informa Google News
+  dateVerified        Boolean       @default(false)
+  sourceKind          String        @default("google")
+  duplicateOfId       String?
+  similarity          Float?
+  status              ArticleStatus @default(PENDING)
+  publishedAt         DateTime?
+  createdAt           DateTime      @default(now())
+
+  @@index([status, publishedAt])
+}
+
+enum ModerationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum Role {
+  FAN
+  ADMIN
+}
+
+model User {
+  id         String    @id @default(cuid())
+  provider   String
+  providerId String
+  name       String
+  email      String?
+  image      String?
+  passwordHash String?
+  role       Role      @default(FAN)
+  createdAt  DateTime  @default(now())
+  threads    Thread[]
+  posts      Post[]
+
+  @@unique([provider, providerId])
+}
+
+/// Hilo de conversacion. El texto de apertura vive en body.
+model Thread {
+  id         String           @id @default(cuid())
+  title      String
+  body       String
+  category   String           @default("General")
+  authorId   String
+  author     User             @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  status     ModerationStatus @default(PENDING)
+  createdAt  DateTime         @default(now())
+  lastPostAt DateTime         @default(now())
+  posts      Post[]
+
+  @@index([status, lastPostAt])
+}
+
+/// Respuesta dentro de un hilo.
+model Post {
+  id        String           @id @default(cuid())
+  threadId  String
+  thread    Thread           @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User             @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  body      String
+  status    ModerationStatus @default(PENDING)
+  createdAt DateTime         @default(now())
+
+  @@index([threadId, status, createdAt])
+}
+
+model SocialPage {
+  id            String   @id @default(cuid())
+  name          String
+  platform      String // "instagram" | "facebook"
+  handle        String   @default("")
+  profileUrl    String   @default("")
+  latestPostUrl String   @default("")
+  sortOrder     Int      @default(0)
+  updatedAt     DateTime @updatedAt
+}
+
+/// Video enlazado desde YouTube, TikTok, Instagram o X. No se copia el archivo: se reproduce con el embed oficial.
+model Video {
+  id         String   @id @default(cuid())
+  platform   String // youtube | tiktok | instagram | x
+  externalId String
+  url        String
+  title      String
+  author     String   @default("")
+  isShort    Boolean  @default(false)
+  source     String   @default("manual") // manual | auto
+  createdAt  DateTime @default(now())
+
+  @@unique([platform, externalId])
+  @@index([createdAt])
+}
+
+/// Estado de la actualizacion de noticias. Una sola fila (id = 1), compartida por todos los visitantes.
+model IngestState {
+  id         Int       @id
+  startedAt  DateTime?
+  finishedAt DateTime?
+  summary    String    @default("")
+}

@@ -1,0 +1,18 @@
+import type { Metadata } from "next";
+import PageShell from "@/components/PageShell";
+import PhotoGallery from "@/components/PhotoGallery";
+
+export const metadata: Metadata = {
+  title: "Galerías de fotos",
+  description: "Galería de fotos de Arturo Fernández Vial con imágenes históricas, del estadio y de partidos.",
+  alternates: { canonical: "/multimedia/galerias" },
+};
+export const dynamic = "force-dynamic";
+
+export default function GaleriasPage() {
+  return (
+    <PageShell wide title="Galerías" intro="Fotos de Arturo Fernández Vial. Recarga la página para ver otra selección.">
+      <PhotoGallery count={18} />
+    </PageShell>
+  );
+}
