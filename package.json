@@ -13,7 +13,8 @@
     "db:migrate:dev": "prisma migrate dev",
     "db:generate": "prisma generate",
     "db:export": "tsx --env-file=.env scripts/export-sqlite.ts",
-    "db:import": "tsx --env-file=.env scripts/import-postgres.ts"
+    "db:import": "tsx --env-file=.env scripts/import-postgres.ts",
+    "db:local": "tsx scripts/local-postgres.ts"
   },
   "author": "",
   "license": "ISC",
@@ -31,6 +32,7 @@
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "embedded-postgres": "18.7.0-beta.19",
     "postcss": "^8.5.34",
     "prisma": "^6.19.3",
     "tailwindcss": "^4.3.5",
