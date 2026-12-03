@@ -7,6 +7,7 @@
     "build": "prisma generate && prisma migrate deploy && next build",
     "start": "next start",
     "ingest": "tsx --env-file=.env scripts/ingest.ts",
+    "news:resummarize": "tsx --env-file=.env scripts/resummarize.ts",
     "db:seed": "tsx --env-file=.env scripts/seed.ts",
     "db:seed:videos": "tsx --env-file=.env scripts/seed-videos.ts",
     "db:migrate:deploy": "prisma migrate deploy",

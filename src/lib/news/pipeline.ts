@@ -2,6 +2,7 @@ import type { Article } from "@prisma/client";
 import { db } from "@/lib/db";
 import { discoverVideos } from "@/lib/videos/discover";
 import { reinterpretLocalAsUtc, resolveDate, type PublisherSignal } from "./dates";
+import { fetchArticleText } from "./article-text";
 import { fetchDirectFeed, fetchSitemap, fetchSource, type RawItem } from "./fetch";
 import { baseDomain, fetchPageMeta, sameSite } from "./page-meta";
 import { rewriteArticle } from "./rewrite";
@@ -39,6 +40,7 @@ function normalizeUrl(u: string): string {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const DAY = 86_400_000;
+const PENDING_PER_RUN = 40;
 
 /** Un solo proceso a la vez dentro de esta instancia. */
 let running = false;
@@ -333,11 +335,28 @@ export async function runIngest(): Promise<IngestResult> {
     const pending = await db.article.findMany({
       where: { status: { in: ["PENDING", "FAILED"] } },
       orderBy: { publishedAt: "desc" },
-      take: 150,
+      // cada nota requiere leer su pagina: se procesan por tandas, las demas quedan para la proxima actualizacion
+      take: PENDING_PER_RUN,
     });
+    // Leer el texto real de cada nota (en paralelo y con limite) para resumir el contexto, no solo el titular
+    const texts = new Map<string, Awaited<ReturnType<typeof fetchArticleText>>>();
+    await settledLimited(
+      pending.map((a) => async () => {
+        texts.set(a.id, await fetchArticleText(a.sourceUrl));
+      }),
+      5,
+      100,
+    );
     for (const a of pending) {
       try {
-        const r = await rewriteArticle({ title: a.originalTitle, snippet: a.originalSnippet, sourceName: a.sourceName });
+        const page = texts.get(a.id);
+        const r = await rewriteArticle({
+          title: a.originalTitle,
+          snippet: a.originalSnippet,
+          sourceName: a.sourceName,
+          text: page?.text,
+          description: page?.description,
+        });
         await db.article.update({
           where: { id: a.id },
           data: {
