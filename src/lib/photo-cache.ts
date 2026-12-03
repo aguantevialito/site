@@ -1,4 +1,5 @@
 import { access, mkdir, readFile, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
 
 /**
@@ -8,7 +9,8 @@ import path from "node:path";
  * Si el origen pide esperar (Retry-After), se pausan todas las descargas hasta que pase ese tiempo.
  */
 
-const DIR = path.join(process.cwd(), ".cache", "photos");
+// En Vercel solo /tmp es escribible; en local se usa .cache del proyecto
+const DIR = path.join(process.env.VERCEL ? tmpdir() : path.join(process.cwd(), ".cache"), "photos");
 const UA = "VialFanSite/1.0 (sitio de hinchas de Arturo Fernandez Vial)";
 const MAX_BYTES = 8 * 1024 * 1024;
 const GAP_MS = 400;
@@ -74,11 +76,15 @@ export function getCachedPhoto(key: string, origin: string): Promise<CachedPhoto
     const result = queue.then(async () => {
       try {
         const photo = await download(origin);
-        await mkdir(DIR, { recursive: true });
-        await Promise.all([
-          writeFile(binPath(key), photo.data),
-          writeFile(path.join(DIR, `${key}.json`), JSON.stringify({ contentType: photo.contentType } satisfies Meta)),
-        ]);
+        try {
+          await mkdir(DIR, { recursive: true });
+          await Promise.all([
+            writeFile(binPath(key), photo.data),
+            writeFile(path.join(DIR, `${key}.json`), JSON.stringify({ contentType: photo.contentType } satisfies Meta)),
+          ]);
+        } catch {
+          /* el cache es opcional: si no se puede escribir, igual se sirve la foto */
+        }
         return photo;
       } finally {
         await sleep(GAP_MS);

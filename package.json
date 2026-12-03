@@ -23,7 +23,8 @@
     "next-auth": "^5.0.0-beta.32",
     "openai": "^7.66.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",

@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import sharp from "sharp";
 
@@ -9,7 +10,8 @@ import sharp from "sharp";
  * Solo se descargan URLs que el sistema guardo al leer la pagina de la nota en un medio ya configurado.
  */
 
-const DIR = path.join(process.cwd(), ".cache", "news-images");
+// En Vercel solo /tmp es escribible; en local se usa .cache del proyecto
+const DIR = path.join(process.env.VERCEL ? tmpdir() : path.join(process.cwd(), ".cache"), "news-images");
 const UA = "Mozilla/5.0 (compatible; VialBot/1.0; +sitio de hinchas)";
 const MAX_BYTES = 12 * 1024 * 1024;
 const MAX_PARALLEL = 4;
@@ -68,8 +70,12 @@ export function getNewsImage(url: string): Promise<NewsImage> {
       const raw = Buffer.from(await res.arrayBuffer());
       if (raw.length > MAX_BYTES) throw new Error("Imagen demasiado grande");
       const data = await sharp(raw).rotate().resize({ width: 1200, withoutEnlargement: true }).jpeg({ quality: 82, mozjpeg: true }).toBuffer();
-      await mkdir(DIR, { recursive: true });
-      await writeFile(file, data);
+      try {
+        await mkdir(DIR, { recursive: true });
+        await writeFile(file, data);
+      } catch {
+        /* el cache es opcional */
+      }
       return { data, contentType: "image/jpeg" };
     });
   })().finally(() => inflight.delete(key));
