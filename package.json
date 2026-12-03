@@ -12,8 +12,6 @@
     "db:migrate:deploy": "prisma migrate deploy",
     "db:migrate:dev": "prisma migrate dev",
     "db:generate": "prisma generate",
-    "db:export": "tsx --env-file=.env scripts/export-sqlite.ts",
-    "db:import": "tsx --env-file=.env scripts/import-postgres.ts",
     "db:local": "tsx scripts/local-postgres.ts"
   },
   "author": "",
