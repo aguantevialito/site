@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { SITE_NAME } from "@/lib/site";
+import VisitCounter from "./VisitCounter";
 
 const cols = [
   {
@@ -64,10 +65,13 @@ export default function Footer() {
         ))}
       </div>
       <div className="border-t border-white/10">
-        <p className="mx-auto max-w-7xl px-4 py-5 text-xs text-white/50">
+        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-5 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-xs text-white/50">
           © {new Date().getFullYear()} {SITE_NAME}. Sitio de hinchas, no oficial. El escudo y las marcas pertenecen al
           club. Las fotos y videos pertenecen a sus autores.
         </p>
+        <VisitCounter />
+        </div>
       </div>
     </footer>
   );

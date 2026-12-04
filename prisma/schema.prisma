@@ -145,3 +145,9 @@ model IngestState {
   finishedAt DateTime?
   summary    String    @default("")
 }
+
+/// Contador de visitas del sitio. Una sola fila (id = 1).
+model SiteCounter {
+  id     Int @id
+  visits Int @default(0)
+}
