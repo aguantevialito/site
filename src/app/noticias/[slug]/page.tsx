@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { fmtDateTime } from "@/components/NewsCard";
 import NewsImg from "@/components/NewsImg";
+import AdSlot from "@/components/AdSlot";
 import ShareButtons from "@/components/ShareButtons";
 import { getArticle } from "@/lib/news/queries";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
@@ -88,6 +89,7 @@ export default async function ArticlePage({ params }: Props) {
       <div className="mt-6 space-y-4 text-lg leading-relaxed">
         {a.body?.split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>)}
       </div>
+      <AdSlot className="mt-8" />
       <div className="mt-8">
         <ShareButtons title={a.title ?? SITE_NAME} url={`${SITE_URL}/noticias/${a.slug}`} heading="Compartir esta noticia" />
       </div>

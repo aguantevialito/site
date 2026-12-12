@@ -12,6 +12,7 @@ export const metadata: Metadata = {
 export default function ContactoPage() {
   return (
     <PageShell
+      ads={false}
       title="Contacto"
       intro="Canales para comunicarte con el club y con la comunidad de hinchas."
       sources={[SRC.oficial, SRC.tenisMesa]}
