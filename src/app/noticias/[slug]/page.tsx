@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { fmtDateTime } from "@/components/NewsCard";
 import NewsImg from "@/components/NewsImg";
+import ShareButtons from "@/components/ShareButtons";
 import { getArticle } from "@/lib/news/queries";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
@@ -86,6 +87,9 @@ export default async function ArticlePage({ params }: Props) {
       <p className="mt-1 text-xl text-neutral-700">{a.excerpt}</p>
       <div className="mt-6 space-y-4 text-lg leading-relaxed">
         {a.body?.split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>)}
+      </div>
+      <div className="mt-8">
+        <ShareButtons title={a.title ?? SITE_NAME} url={`${SITE_URL}/noticias/${a.slug}`} heading="Compartir esta noticia" />
       </div>
       <p className="mt-8 border-t-4 border-gold-500 pt-4 text-sm text-neutral-700">
         Resumen elaborado a partir de información de {a.sourceName}.{" "}

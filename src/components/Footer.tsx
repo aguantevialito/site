@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { SITE_NAME } from "@/lib/site";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
+import ShareButtons from "./ShareButtons";
 import VisitCounter from "./VisitCounter";
 
 const cols = [
@@ -48,6 +49,14 @@ export default function Footer() {
           <p className="mt-4 max-w-xs text-sm text-white/65">
             Sitio de hinchas del Club Deportivo Arturo Fernández Vial. Noticias, fotos, videos y comunidad aurinegra.
           </p>
+          <div className="mt-5">
+            <ShareButtons
+              variant="dark"
+              heading="Comparte el sitio"
+              title={`${SITE_NAME}: sitio de hinchas del Arturo Fernández Vial`}
+              url={SITE_URL}
+            />
+          </div>
         </div>
         {cols.map((c) => (
           <nav key={c.title} aria-label={c.title}>

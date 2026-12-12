@@ -1,4 +1,6 @@
 import Image from "next/image";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
+import ShareButtons from "./ShareButtons";
 
 export type Source = { label: string; url: string };
 
@@ -8,7 +10,9 @@ export default function PageShell({
   sources,
   children,
   wide = false,
+  share = true,
 }: {
+  share?: boolean;
   title: string;
   intro?: string;
   sources?: Source[];
@@ -38,6 +42,11 @@ export default function PageShell({
 
       <div className={`mx-auto px-4 py-6 md:py-8 ${wide ? "max-w-7xl" : "max-w-3xl"}`}>
         <div className="space-y-5 text-lg leading-relaxed">{children}</div>
+        {share && (
+          <div className="mt-10 border-t border-neutral-200 pt-5">
+            <ShareButtons title={`${title} | ${SITE_NAME}`} base={SITE_URL} heading="Compartir esta página" />
+          </div>
+        )}
         {sources && sources.length > 0 && (
           <aside aria-label="Fuentes" className="mt-14 rounded-2xl bg-neutral-50 p-5 text-sm text-neutral-700">
             <p className="font-semibold text-ink">Fuentes consultadas (información recopilada el 1 de diciembre de 2026)</p>
