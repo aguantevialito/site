@@ -151,3 +151,14 @@ model SiteCounter {
   id     Int @id
   visits Int @default(0)
 }
+
+/// Publicacion de foto de Instagram o Facebook enlazada. No se copia la imagen: se muestra con el embed oficial.
+model SocialPhoto {
+  id        String   @id @default(cuid())
+  platform  String // instagram | facebook
+  url       String   @unique
+  caption   String   @default("")
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

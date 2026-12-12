@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import PageShell from "@/components/PageShell";
 import PhotoGallery from "@/components/PhotoGallery";
+import SocialPhotos from "@/components/SocialPhotos";
 
 export const metadata: Metadata = {
   title: "Galerías de fotos",
@@ -13,6 +14,7 @@ export default function GaleriasPage() {
   return (
     <PageShell wide title="Galerías" intro="Fotos de Arturo Fernández Vial. Recarga la página para ver otra selección.">
       <PhotoGallery count={18} />
+      <SocialPhotos />
     </PageShell>
   );
 }

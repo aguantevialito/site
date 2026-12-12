@@ -9,6 +9,7 @@
     "ingest": "tsx --env-file=.env scripts/ingest.ts",
     "news:resummarize": "tsx --env-file=.env scripts/resummarize.ts",
     "db:seed": "tsx --env-file=.env scripts/seed.ts",
+    "db:seed:fotos": "tsx --env-file=.env scripts/seed-social-photos.ts",
     "db:seed:videos": "tsx --env-file=.env scripts/seed-videos.ts",
     "db:migrate:deploy": "prisma migrate deploy",
     "db:migrate:dev": "prisma migrate dev",
