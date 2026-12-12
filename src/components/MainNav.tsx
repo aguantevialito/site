@@ -63,6 +63,10 @@ export function SubNav({ items }: { items: Item[] }) {
   const pathname = usePathname();
   const section = items.find((i) => i.children && isActive(pathname, i.href));
   if (!section?.children) return null;
+  // Solo se resalta la subcategoría más específica (Galerías no debe quedar activa dentro de Camisetas).
+  const activeChild = section.children
+    .filter((c) => isActive(pathname, c.href))
+    .sort((a, b) => b.href.length - a.href.length)[0]?.href;
 
   return (
     <nav aria-label={`Secciones de ${section.label}`} className="border-t border-gold-500/25 bg-ink-soft">
@@ -72,9 +76,9 @@ export function SubNav({ items }: { items: Item[] }) {
           <li key={c.href}>
             <Link
               href={c.href}
-              aria-current={isActive(pathname, c.href) ? "page" : undefined}
+              aria-current={c.href === activeChild ? "page" : undefined}
               className={`block rounded-full px-2.5 py-0.5 text-[0.8rem] transition-colors sm:px-3 sm:py-1 sm:text-sm hover:text-gold-500 ${
-                isActive(pathname, c.href) ? "bg-gold-500 font-semibold text-ink hover:text-ink" : "text-white/85"
+                c.href === activeChild ? "bg-gold-500 font-semibold text-ink hover:text-ink" : "text-white/85"
               }`}
             >
               {c.label}
