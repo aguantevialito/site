@@ -40,6 +40,13 @@ const teamLd = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es-CL" className={`${inter.variable} ${oswald.variable}`}>
+      <head>
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9823037350067355"
+          crossOrigin="anonymous"
+        />
+      </head>
       <body className="font-sans antialiased">
         <a
           href="#contenido"
