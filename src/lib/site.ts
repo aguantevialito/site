@@ -39,3 +39,6 @@ export const IMPLEMENTED = [
   "/", "/noticias", "/comunidad", "/club", "/club/historia", "/club/directorio", "/club/palmares", "/club/estadio",
   "/plantel-profesional", "/futbol-joven", "/multimedia", "/multimedia/galerias", "/multimedia/galerias/camisetas", "/multimedia/videos", "/socios", "/tienda", "/contacto",
 ];
+
+/** Interruptor general de los botones de compartir en redes. En false se ocultan en todo el sitio. */
+export const SHARE_ENABLED = false;

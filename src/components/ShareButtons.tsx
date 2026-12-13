@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { SHARE_ENABLED } from "@/lib/site";
 import { useEffect, useState } from "react";
 
 type Props = {
@@ -53,6 +54,11 @@ const BRAND: Record<string, string> = {
 };
 
 export default function ShareButtons({ title, url, base = "", variant = "light", heading = "Compartir" }: Props) {
+  if (!SHARE_ENABLED) return null;
+  return <ShareButtonsInner title={title} url={url} base={base} variant={variant} heading={heading} />;
+}
+
+function ShareButtonsInner({ title, url, base = "", variant = "light", heading = "Compartir" }: Props) {
   const pathname = usePathname();
   const [notice, setNotice] = useState("");
   const [canNativeShare, setCanNativeShare] = useState(false);

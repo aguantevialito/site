@@ -6,7 +6,7 @@ import NewsImg from "@/components/NewsImg";
 import AdSlot from "@/components/AdSlot";
 import ShareButtons from "@/components/ShareButtons";
 import { getArticle } from "@/lib/news/queries";
-import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { SHARE_ENABLED, SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const revalidate = 3600;
 
@@ -90,9 +90,11 @@ export default async function ArticlePage({ params }: Props) {
         {a.body?.split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>)}
       </div>
       <AdSlot className="mt-8" />
-      <div className="mt-8">
-        <ShareButtons title={a.title ?? SITE_NAME} url={`${SITE_URL}/noticias/${a.slug}`} heading="Compartir esta noticia" />
-      </div>
+      {SHARE_ENABLED && (
+        <div className="mt-8">
+          <ShareButtons title={a.title ?? SITE_NAME} url={`${SITE_URL}/noticias/${a.slug}`} heading="Compartir esta noticia" />
+        </div>
+      )}
       <p className="mt-8 border-t-4 border-gold-500 pt-4 text-sm text-neutral-700">
         Resumen elaborado a partir de información de {a.sourceName}.{" "}
         {a.dateVerified
