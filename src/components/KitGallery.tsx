@@ -15,10 +15,9 @@ const FILTERS = [
 export default function KitGallery({ kits }: { kits: Kit[] }) {
   const [filter, setFilter] = useState(0);
   const [open, setOpen] = useState<Kit | null>(null);
-  const [failed, setFailed] = useState<Set<string>>(new Set());
 
   const f = FILTERS[filter];
-  const visible = kits.filter((k) => k.year >= f.from && k.year <= f.to && !failed.has(k.img));
+  const visible = kits.filter((k) => k.year >= f.from && k.year <= f.to);
 
   useEffect(() => {
     if (!open) return;
@@ -39,7 +38,7 @@ export default function KitGallery({ kits }: { kits: Kit[] }) {
             onClick={() => setFilter(i)}
             className={`rounded-full border px-4 py-1.5 text-sm font-semibold transition ${
               i === filter
-                ? "border-ink bg-ink text-gold-400"
+                ? "border-ink bg-ink text-gold-500"
                 : "border-neutral-300 bg-white hover:border-gold-500"
             }`}
           >
@@ -49,7 +48,7 @@ export default function KitGallery({ kits }: { kits: Kit[] }) {
         <span className="ml-auto text-sm text-neutral-600">{visible.length} camisetas</span>
       </div>
 
-      <ul className="mt-5 grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8">
+      <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
         {visible.map((k) => (
           <li key={k.img}>
             <button
@@ -57,17 +56,15 @@ export default function KitGallery({ kits }: { kits: Kit[] }) {
               onClick={() => setOpen(k)}
               className="group relative block w-full overflow-hidden rounded-xl border border-neutral-200 bg-white text-left shadow-sm transition hover:-translate-y-0.5 hover:border-gold-500 hover:shadow-md"
             >
-              <span className="absolute left-1.5 top-1.5 z-10 rounded bg-ink/90 px-1.5 py-0.5 text-[11px] font-bold leading-none text-gold-400">
+              <span className="absolute left-1.5 top-1.5 z-10 rounded bg-gold-500 px-2 py-1 text-xs font-bold leading-none text-ink shadow">
                 {k.season}
               </span>
-              <span className="flex aspect-square items-center justify-center bg-neutral-50 p-2">
+              <span className="flex aspect-square items-center justify-center bg-neutral-50 p-1">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={k.img}
+                  src={`/camisetas/${k.local}`}
                   alt={`Camiseta ${k.type} ${k.season} de Fernández Vial`}
                   loading="lazy"
-                  referrerPolicy="no-referrer"
-                  onError={() => setFailed((s) => new Set(s).add(k.img))}
                   className="max-h-full max-w-full object-contain transition duration-300 group-hover:scale-110"
                 />
               </span>
@@ -86,16 +83,15 @@ export default function KitGallery({ kits }: { kits: Kit[] }) {
           onClick={() => setOpen(null)}
         >
           <div
-            className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl"
+            className="w-full max-w-3xl overflow-hidden rounded-2xl bg-white shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex aspect-square items-center justify-center bg-neutral-50 p-6">
+            <div className="flex h-[70vh] items-center justify-center bg-neutral-50 p-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={open.img}
+                src={`/camisetas/${open.local}`}
                 alt={`Camiseta ${open.type} ${open.season} de Fernández Vial`}
-                referrerPolicy="no-referrer"
-                className="max-h-full max-w-full object-contain"
+                className="h-full w-full object-contain"
               />
             </div>
             <div className="flex items-center justify-between gap-3 border-t border-neutral-200 p-4">

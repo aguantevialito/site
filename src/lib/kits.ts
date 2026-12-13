@@ -1,4 +1,4 @@
-export type Kit = { year: number; season: string; type: string; page: string; img: string };
+export type Kit = { year: number; season: string; type: string; page: string; img: string; local: string };
 
 const OFS_PAGE = "https://www.oldfootballshirts.com/en/teams/a/arturo-fernandez-vial/old-arturo-fernandez-vial-football-shirt-s";
 const OFS_THUMB = "https://www.oldfootballshirts.com/img/shirts/2668/thumbs/football_shirt_";
@@ -46,13 +46,24 @@ const FKA_KITS: [number, string, string, string, string][] = [
   [2024, "2024", "Visita", "cd-arturo-fernandez-vial-2024-away-kit-235115/", "cdn/2025/02/17/7TCAsRbpxw9vDwi/cd-arturo-fernandez-vial-2024-away-kit.jpg"],
 ];
 
+const slug = (s: string) =>
+  s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
 export const KITS: Kit[] = [
-  ...FKA_KITS.map(([year, season, type, p, i]) => ({ year, season, type, page: FKA + p, img: FKA + i })),
+  ...FKA_KITS.map(([year, season, type, p, i]) => ({
+    year,
+    season,
+    type,
+    page: FKA + p,
+    img: FKA + i,
+    local: `${slug(`${season}-${type}`)}-${p.match(/(\d+)\/$/)![1]}.webp`,
+  })),
   ...OFS.map(([year, season, type, id]) => ({
     year,
     season,
     type,
     page: `${OFS_PAGE}${id}.html`,
     img: `${OFS_THUMB}${id}_1_110x110x1.jpg`,
+    local: `${slug(`${season}-${type}`)}-${id}.webp`,
   })),
 ];
