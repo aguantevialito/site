@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import PageShell from "@/components/PageShell";
-import PhotoGallery from "@/components/PhotoGallery";
-import SocialPhotos from "@/components/SocialPhotos";
+import PageShell, { Notice } from "@/components/PageShell";
+import VialGallery from "@/components/VialGallery";
+import { getVialPhotos } from "@/lib/vial-photos";
 
 export const metadata: Metadata = {
   title: "Galerías de fotos",
-  description: "Galería de fotos de Arturo Fernández Vial con imágenes históricas, del estadio y de partidos.",
+  description: "Galería de fotos de Arturo Fernández Vial: historia, hinchada y partidos.",
   alternates: { canonical: "/multimedia/galerias" },
 };
 export const dynamic = "force-dynamic";
 
-export default function GaleriasPage() {
+export default async function GaleriasPage() {
+  const photos = await getVialPhotos();
+
   return (
-    <PageShell wide title="Galerías" intro="Fotos de Arturo Fernández Vial. Recarga la página para ver otra selección.">
+    <PageShell wide title="Galerías" intro="Fotos de Arturo Fernández Vial. Toca una imagen para verla en grande.">
       <p className="text-base">
         <Link
           href="/multimedia/galerias/camisetas"
@@ -22,8 +24,10 @@ export default function GaleriasPage() {
           Ver galería de Camisetas
         </Link>
       </p>
-      <PhotoGallery count={18} />
-      <SocialPhotos />
+
+      {photos.length === 0 ? <Notice>Pronto publicaremos fotos aquí.</Notice> : <VialGallery photos={photos} />}
+
+      <p className="text-sm text-neutral-700">Las fotos pertenecen a sus autores.</p>
     </PageShell>
   );
 }

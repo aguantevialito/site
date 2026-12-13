@@ -1,0 +1,3 @@
+# Enlaces directos a imágenes para la galería de fotos. Uno por línea (líneas con # se ignoran).
+# Luego ejecuta:  npx tsx scripts/download-photos.ts
+# Las imágenes se guardan en public/Vial/ y la galería las muestra sola.
