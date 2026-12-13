@@ -59,7 +59,7 @@ export default function KitGallery({ kits }: { kits: Kit[] }) {
               <span className="absolute left-1.5 top-1.5 z-10 rounded bg-gold-500 px-2 py-1 text-xs font-bold leading-none text-ink shadow">
                 {k.season}
               </span>
-              <span className="flex aspect-square items-center justify-center bg-neutral-50 p-1">
+              <span className="flex aspect-square items-center justify-center bg-[#f6f4ed]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={`/camisetas/${k.local}`}
@@ -83,10 +83,10 @@ export default function KitGallery({ kits }: { kits: Kit[] }) {
           onClick={() => setOpen(null)}
         >
           <div
-            className="w-full max-w-3xl overflow-hidden rounded-2xl bg-white shadow-2xl"
+            className="w-full max-w-xl overflow-hidden rounded-2xl bg-white shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex h-[70vh] items-center justify-center bg-neutral-50 p-3">
+            <div className="flex aspect-square max-h-[75vh] items-center justify-center bg-[#f6f4ed]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={`/camisetas/${open.local}`}
