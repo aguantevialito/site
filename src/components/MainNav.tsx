@@ -58,6 +58,7 @@ export default function MainNav({ items }: { items: Item[] }) {
   );
 }
 
+
 /** Barra secundaria: subcategorias de la seccion actual (Club, Multimedia). */
 export function SubNav({ items }: { items: Item[] }) {
   const pathname = usePathname();
