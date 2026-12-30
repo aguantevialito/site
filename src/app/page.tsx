@@ -1,6 +1,11 @@
 import Image from "next/image";
+import { auth } from "@/auth";
+import { db } from "@/lib/db";
 import Link from "next/link";
 import NewsCard from "@/components/NewsCard";
+import FeaturedColumnBanner from "@/components/columnas/FeaturedColumnBanner";
+import { getColumnStats } from "@/lib/column-stats";
+import { getHomeColumns } from "@/lib/columns";
 import { getHomeNews } from "@/lib/news/queries";
 import { refreshNewsIfStale } from "@/lib/news/refresh";
 
@@ -18,6 +23,19 @@ export default async function Home() {
   await refreshNewsIfStale();
   const news = await getHomeNews().catch(() => []);
   const [lead, ...rest] = news;
+  const columns = getHomeColumns(2);
+  const slugs = columns.map((c) => c.slug);
+  const columnStats = await getColumnStats(slugs);
+  const userId = columns.length ? (await auth())?.user?.id : undefined;
+  const likedSlugs = new Set(
+    userId
+      ? (
+          await db.columnLike
+            .findMany({ where: { userId, columnSlug: { in: slugs } }, select: { columnSlug: true } })
+            .catch(() => [])
+        ).map((l) => l.columnSlug)
+      : [],
+  );
 
   return (
     <>
@@ -109,7 +127,7 @@ export default async function Home() {
         </ul>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-16" aria-labelledby="ultimas">
+      <div className="mx-auto max-w-7xl px-4 py-16">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="eyebrow !text-gold-600">Actualidad</p>
@@ -121,16 +139,33 @@ export default async function Home() {
             Ver todas
           </Link>
         </div>
-        {rest.length === 0 && !lead ? (
-          <p className="mt-6 text-neutral-700">Aún no hay noticias publicadas.</p>
-        ) : (
-          <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {rest.map((a) => (
-              <NewsCard key={a.id} a={a} />
-            ))}
-          </div>
-        )}
-      </section>
+
+        {/* Columna y noticias arrancan a la misma altura: ambas en la misma fila de la grilla */}
+        <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-start">
+          {rest.length === 0 && !lead ? (
+            <p className="text-neutral-700 lg:order-1">Aún no hay noticias publicadas.</p>
+          ) : (
+            <div aria-labelledby="ultimas" className="order-2 grid gap-6 md:grid-cols-2 lg:order-1">
+              {rest.map((a) => (
+                <NewsCard key={a.id} a={a} />
+              ))}
+            </div>
+          )}
+          {columns.length > 0 && (
+            <div className="order-1 grid content-start gap-6 lg:order-2">
+              {columns.map((c) => (
+                <FeaturedColumnBanner
+                  key={c.slug}
+                  column={c}
+                  stats={columnStats[c.slug]}
+                  liked={likedSlugs.has(c.slug)}
+                  loggedIn={!!userId}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
     </>
   );
 }

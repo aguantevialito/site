@@ -20,6 +20,7 @@ export const NAV: NavItem[] = [
   { label: "Plantel Profesional", href: "/plantel-profesional" },
   { label: "Fútbol Joven", href: "/futbol-joven" },
   { label: "Noticias", href: "/noticias" },
+  { label: "Columna del Hincha", href: "/columnas" },
   {
     label: "Multimedia",
     href: "/multimedia",
@@ -29,14 +30,21 @@ export const NAV: NavItem[] = [
       { label: "Camisetas", href: "/multimedia/galerias/camisetas" },
     ],
   },
-  { label: "Comunidad", href: "/comunidad" },
+  {
+    label: "Comunidad",
+    href: "/comunidad",
+    children: [
+      { label: "Foro", href: "/comunidad" },
+      { label: "Nosotros", href: "/comunidad/nosotros" },
+    ],
+  },
   { label: "Socios", href: "/socios" },
   { label: "Tienda", href: "/tienda" },
   { label: "Contacto", href: "/contacto" },
 ];
 
 export const IMPLEMENTED = [
-  "/", "/noticias", "/comunidad", "/club", "/club/historia", "/club/directorio", "/club/palmares", "/club/estadio",
+  "/", "/noticias", "/columnas", "/comunidad", "/comunidad/nosotros", "/club", "/club/historia", "/club/directorio", "/club/palmares", "/club/estadio",
   "/plantel-profesional", "/futbol-joven", "/multimedia", "/multimedia/galerias", "/multimedia/galerias/camisetas", "/multimedia/videos", "/socios", "/tienda", "/contacto",
 ];
 

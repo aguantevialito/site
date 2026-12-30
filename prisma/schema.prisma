@@ -77,6 +77,8 @@ model User {
   createdAt  DateTime  @default(now())
   threads    Thread[]
   posts      Post[]
+  columnLikes    ColumnLike[]
+  columnComments ColumnComment[]
 
   @@unique([provider, providerId])
 }
@@ -161,4 +163,29 @@ model SocialPhoto {
   createdAt DateTime @default(now())
 
   @@index([createdAt])
+}
+
+// Columna del Hincha: el contenido vive en content/columnas (MDX); aqui solo las interacciones.
+model ColumnLike {
+  id         String   @id @default(cuid())
+  columnSlug String
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@unique([columnSlug, userId])
+  @@index([columnSlug])
+}
+
+model ColumnComment {
+  id              String   @id @default(cuid())
+  columnSlug      String
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  authorSignature String
+  body            String
+  status          String   @default("visible") // visible | hidden
+  createdAt       DateTime @default(now())
+
+  @@index([columnSlug, status, createdAt])
 }

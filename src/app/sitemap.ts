@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { getAllColumns } from "@/lib/columns";
 import { db } from "@/lib/db";
 import { IMPLEMENTED, SITE_URL } from "@/lib/site";
 
@@ -12,6 +13,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: SITE_URL, changeFrequency: "hourly", priority: 1 },
     { url: `${SITE_URL}/noticias`, changeFrequency: "hourly", priority: 0.9 },
     ...IMPLEMENTED.filter((p) => !["/", "/noticias"].includes(p)).map((p) => ({ url: `${SITE_URL}${p}`, changeFrequency: "monthly" as const, priority: 0.6 })),
+    ...getAllColumns().map((c) => ({
+      url: `${SITE_URL}/columnas/${c.slug}`,
+      lastModified: new Date(`${c.date}T00:00:00Z`),
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    })),
     ...articles.map((a) => ({
       url: `${SITE_URL}/noticias/${a.slug}`,
       lastModified: a.publishedAt ?? undefined,

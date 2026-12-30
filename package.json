@@ -21,11 +21,13 @@
   "dependencies": {
     "@prisma/client": "^6.19.3",
     "fast-xml-parser": "^5.12.1",
+    "gray-matter": "^4.0.3",
     "next": "^16.4.6",
     "next-auth": "^5.0.0-beta.32",
     "openai": "^7.66.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
     "sharp": "^0.35.6"
   },
   "devDependencies": {
