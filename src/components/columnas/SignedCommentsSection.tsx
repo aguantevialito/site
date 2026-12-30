@@ -67,7 +67,7 @@ export default function SignedCommentsSection({
           {comments.map((c) => (
             <li key={c.id}>
               <article className="rounded-lg border border-neutral-200 p-4">
-                <p className="whitespace-pre-line break-words">{c.body}</p>
+                <p className="whitespace-pre-line break-words text-justify hyphens-auto">{c.body}</p>
                 <footer className="mt-3 text-sm text-neutral-700">
                   — <strong>{c.authorSignature}</strong> ·{" "}
                   <time dateTime={c.createdAt.toISOString()}>{fmtDateTime(c.createdAt)}</time>

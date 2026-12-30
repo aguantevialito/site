@@ -59,7 +59,7 @@ export default async function HiloPage({ params, searchParams }: Props) {
             {fmtDateTime(t.createdAt)}
           </time>
         </header>
-        <p className="mt-3 whitespace-pre-line break-words">{t.body}</p>
+        <p className="mt-3 whitespace-pre-line break-words text-justify hyphens-auto">{t.body}</p>
       </article>
 
       <section id="respuestas" aria-labelledby="t-resp" className="mt-8 scroll-mt-6">
@@ -87,7 +87,7 @@ export default async function HiloPage({ params, searchParams }: Props) {
                       {fmtDateTime(p.createdAt)}
                     </time>
                   </header>
-                  <p className="mt-2 whitespace-pre-line break-words">{p.body}</p>
+                  <p className="mt-2 whitespace-pre-line break-words text-justify hyphens-auto">{p.body}</p>
                 </article>
               </li>
             ))}

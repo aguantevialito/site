@@ -3,7 +3,7 @@ import ReactMarkdown from "react-markdown";
 /** Renderiza el Markdown de la columna. HTML crudo no se interpreta (react-markdown lo escapa). */
 export default function ColumnBody({ source, compact = false }: { source: string; compact?: boolean }) {
   return (
-    <div className={compact ? "text-sm leading-6 text-white/90" : "text-lg leading-8 text-neutral-900"}>
+    <div className={`text-justify hyphens-auto ${compact ? "text-sm leading-6 text-white/90" : "text-lg leading-8 text-neutral-900"}`}>
       <ReactMarkdown
         components={{
           h1: (p) => <h2 className="mt-10 mb-3 font-display text-3xl font-bold uppercase" {...p} />,

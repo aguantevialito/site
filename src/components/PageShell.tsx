@@ -45,7 +45,7 @@ export default function PageShell({
       </div>
 
       <div className={`mx-auto px-4 py-6 md:py-8 ${wide ? "max-w-7xl" : "max-w-3xl"}`}>
-        <div className="space-y-5 text-lg leading-relaxed">{children}</div>
+        <div className="space-y-5 text-lg leading-relaxed [&_p]:text-justify [&_p]:hyphens-auto">{children}</div>
         {ads && <AdSlot className="mt-10" />}
         {share && SHARE_ENABLED && (
           <div className="mt-10 border-t border-neutral-200 pt-5">

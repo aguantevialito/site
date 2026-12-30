@@ -85,8 +85,8 @@ export default async function ArticlePage({ params }: Props) {
         )}
       </figure>
       <h2 className="mt-6 font-display text-sm font-semibold uppercase tracking-[0.2em] text-gold-600">Resumen</h2>
-      <p className="mt-1 text-xl text-neutral-700">{a.excerpt}</p>
-      <div className="mt-6 space-y-4 text-lg leading-relaxed">
+      <p className="mt-1 text-justify hyphens-auto text-xl text-neutral-700">{a.excerpt}</p>
+      <div className="mt-6 space-y-4 text-justify hyphens-auto text-lg leading-relaxed">
         {a.body?.split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>)}
       </div>
       <AdSlot className="mt-8" />
