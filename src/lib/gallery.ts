@@ -1,12 +1,13 @@
 /**
  * Fuentes de imagenes con licencia abierta, consultadas por API oficial (sin scraping):
- *  - Wikimedia Commons (categorias del club y del estadio)
+ *  - Wikimedia Commons (categorias del club y busqueda de archivos que nombran al club)
  *  - Openverse (buscador de imagenes con licencia Creative Commons, incluye Flickr)
  * Las imagenes se enlazan desde su origen. Siempre se muestra autoria, licencia y enlace a la fuente.
  *
  * Control de calidad:
- *  - Relevancia: cada foto debe nombrar al club (titulo o descripcion) o, en el caso del estadio,
- *    nombrar el estadio de Concepcion. Se descartan fotos de otros equipos, autos, atletismo, etc.
+ *  - Exclusividad: solo se aceptan fotos que nombran al club (Fernandez Vial, Vialito, Furia Guerrera...)
+ *    en el titulo, la descripcion o las etiquetas. No se incluyen fotos solo del estadio, ni del almirante,
+ *    escudos, banderas, calles o instituciones que comparten el apellido.
  *  - Enlaces: las miniaturas de Wikimedia usan anchos estandar (sino devuelven 429) y las de Openverse
  *    se verifican en el servidor; si fallan se prueba la imagen original y, si tambien falla, se descartan.
  */
@@ -34,22 +35,25 @@ const UA = "VialFanSite/1.0 (sitio de hinchas de Arturo Fernandez Vial)";
 const REVALIDATE = 6 * 3600; // el pool se refresca cada 6 horas
 const THUMB_WIDTH = 960; // ancho estandar de miniatura en Wikimedia
 
-type CommonsKind = "club" | "stadium";
 type RawPhoto = Omit<Photo, "key" | "origin">; // aqui src es la URL de origen
 
-const COMMONS_CATEGORIES: { name: string; kind: CommonsKind }[] = [
-  { name: "Club Deportivo Arturo Fernández Vial", kind: "club" },
-  { name: "Players of Club Deportivo Arturo Fernández Vial", kind: "club" },
-  { name: "Teams of Club Deportivo Arturo Fernández Vial", kind: "club" },
-  { name: "Coaches of Club Deportivo Arturo Fernández Vial", kind: "club" },
-  { name: "Estadio Municipal de Concepción", kind: "stadium" },
+/** Categorias de Commons dedicadas al club. Pertenecer a ellas no basta: cada archivo se revisa igual. */
+const COMMONS_CATEGORIES = [
+  "Club Deportivo Arturo Fernández Vial",
+  "Players of Club Deportivo Arturo Fernández Vial",
+  "Teams of Club Deportivo Arturo Fernández Vial",
+  "Coaches of Club Deportivo Arturo Fernández Vial",
 ];
 
-const CLUB_RE = /vial/i;
-const STADIUM_RE = /ester\s*roa|e\.?\s*roa\b|collao|estadio\s+(municipal|regional)\s+de\s+concepci[oó]n|estadio\s+de\s+concepci[oó]n/i;
-// Solo se aplica al titulo: la descripcion de buenas fotos del estadio puede mencionar eventos.
-const STADIUM_NOISE_RE = /atleta|athlet|taxi|great\s*wall|torneo|tren\b/i;
-
+/** Identidad del club. "Vial" suelto (Seguridad Vial, Red Vial, un apellido) NO alcanza. */
+const CLUB_RE =
+  /fern[aá]ndez[\s_-]+vial|\bvialit[oa]s?\b|\bvialin[oa]s?\b|\bfuria\s+guerrera\b|\bm[aá]quina\s+aurinegra\b|\b(c\.?\s?d\.?|club(\s+deportivo)?)\s+(arturo\s+)?vial\b|\bvial\s?(19|20)\d{2}\b/i;
+/** Contexto futbolistico, exigido en fuentes abiertas (Openverse) donde el nombre solo puede ser otra cosa. */
+const FOOTBALL_RE =
+  /f[uú]tbol|football|soccer|estadio|stadium|aurinegr|hinchada|hincha|barra|partido|match|jugador|player|plantel|camiseta|jersey|gol\b|goal|campeonato|copa|primera\s+(b|divisi[oó]n)|tercera\s+divisi[oó]n|segunda\s+divisi[oó]n|clasico|cl[aá]sico/i;
+/** Cosas que llevan el nombre pero no son fotos del club: escudos, banderas, el marino, calles, colegios. */
+const NOT_CLUB_RE =
+  /\b(escudo|logo|logotipo|crest|flag|flaga|bandera|svg|template)\b|\b(armada|naval|marino|buque|acorazado|combate|iquique|monumento|busto|calle|avenida|pasaje|liceo|colegio|escuela|poblaci[oó]n|villa)\b/i;
 const stripHtml = (s: string) =>
   s
     .replace(/<[^>]*>/g, " ")
@@ -66,21 +70,27 @@ const cleanTitle = (t: string) =>
     .replace(/[_]+/g, " ")
     .trim();
 
-function isRelevantCommons(kind: CommonsKind, title: string, description: string): boolean {
-  const text = `${title} ${description}`;
-  if (kind === "club") return CLUB_RE.test(text);
-  return STADIUM_RE.test(text) && !STADIUM_NOISE_RE.test(title);
+/** Exclusivo del club: nombra al club y no es un escudo, el marino, una calle, etc. */
+function isClubPhoto(title: string, description: string, extra = ""): boolean {
+  if (NOT_CLUB_RE.test(title)) return false;
+  return CLUB_RE.test(`${title} ${description} ${extra}`);
 }
 
-async function commonsCategory({ name, kind }: { name: string; kind: CommonsKind }): Promise<RawPhoto[]> {
+type CommonsQuery = Record<string, string>;
+
+const commonsCategory = (name: string) =>
+  commonsQuery({ generator: "categorymembers", gcmtitle: `Category:${name}`, gcmtype: "file", gcmlimit: "100" });
+
+/** Busqueda de texto en archivos de Commons (namespace File). Atrapa fotos fuera de las categorias del club. */
+const commonsSearch = (q: string) =>
+  commonsQuery({ generator: "search", gsrsearch: q, gsrnamespace: "6", gsrlimit: "50" });
+
+async function commonsQuery(extra: CommonsQuery): Promise<RawPhoto[]> {
   const u = new URL("https://commons.wikimedia.org/w/api.php");
   u.search = new URLSearchParams({
     action: "query",
     format: "json",
-    generator: "categorymembers",
-    gcmtitle: `Category:${name}`,
-    gcmtype: "file",
-    gcmlimit: "100",
+    ...extra,
     prop: "imageinfo",
     iiprop: "url|mime|extmetadata",
     iiurlwidth: String(THUMB_WIDTH),
@@ -105,7 +115,7 @@ async function commonsCategory({ name, kind }: { name: string; kind: CommonsKind
     if (!i || !/^image\/(jpeg|png|webp)$/.test(i.mime)) return [];
     const m = i.extmetadata ?? {};
     const title = cleanTitle(p.title);
-    if (!isRelevantCommons(kind, title, stripHtml(m.ImageDescription?.value ?? ""))) return [];
+    if (!isClubPhoto(title, stripHtml(m.ImageDescription?.value ?? ""))) return [];
     return [
       {
         id: `commons-${p.pageid}`,
@@ -124,6 +134,7 @@ async function commonsCategory({ name, kind }: { name: string; kind: CommonsKind
 type OpenverseResult = {
   id: string;
   title?: string;
+  tags?: { name?: string }[];
   url: string;
   thumbnail?: string;
   creator?: string;
@@ -174,7 +185,16 @@ async function openverse(): Promise<RawPhoto[]> {
     .flatMap((p) => (p.status === "fulfilled" ? p.value : []))
     // Wikimedia ya se consulta directamente; aqui solo interesan otras fuentes (Flickr, etc.)
     .filter((r) => r.source !== "wikimedia" && r.source !== "commons")
-    .filter((r) => CLUB_RE.test(r.title ?? "") && !OPENVERSE_NOISE_RE.test(r.title ?? ""));
+    .filter((r) => {
+      const title = r.title ?? "";
+      const tags = (r.tags ?? []).map((x) => x.name ?? "").join(" ");
+      // nombra al club y ademas hay contexto de futbol (titulo o etiquetas)
+      return (
+        !OPENVERSE_NOISE_RE.test(title) &&
+        isClubPhoto(title, "", tags) &&
+        FOOTBALL_RE.test(`${title} ${tags}`)
+      );
+    });
 
   const checked = await Promise.all(
     candidates.map(async (r): Promise<RawPhoto | null> => {
@@ -199,7 +219,12 @@ async function openverse(): Promise<RawPhoto[]> {
 let poolCache: { at: number; promise: Promise<Photo[]> } | null = null;
 
 async function buildPool(): Promise<Photo[]> {
-  const settled = await Promise.allSettled([...COMMONS_CATEGORIES.map(commonsCategory), openverse()]);
+  const settled = await Promise.allSettled([
+    ...COMMONS_CATEGORIES.map(commonsCategory),
+    commonsSearch('"Fernández Vial" fútbol'),
+    commonsSearch('"Arturo Fernández Vial" club'),
+    openverse(),
+  ]);
   const all = settled.flatMap((s) => (s.status === "fulfilled" ? s.value : []));
   const seen = new Set<string>();
   return all
