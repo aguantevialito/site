@@ -35,13 +35,6 @@ export default function FeaturedColumnBanner({
       <p className="mt-2 text-xs text-white/60">
         {column.author} · <time dateTime={column.date}>{fmtColumnDate(column.date)}</time>
       </p>
-      {column.tags.length > 0 && (
-        <p className="mt-2 flex flex-wrap gap-1.5 text-[0.7rem] font-semibold text-gold-500">
-          {column.tags.slice(0, 3).map((t) => (
-            <span key={t} className="rounded-full border border-gold-500/50 px-2 py-0.5">#{t}</span>
-          ))}
-        </p>
-      )}
 
       <details className="group mt-3">
         <summary className="btn btn-gold !inline-flex !px-3 !py-1.5 !text-sm cursor-pointer list-none [&::-webkit-details-marker]:hidden">
