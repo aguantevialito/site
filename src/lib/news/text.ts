@@ -1,14 +1,36 @@
 import { createHash } from "node:crypto";
 
+const NAMED_ENTITIES: Record<string, string> = {
+  nbsp: " ", quot: '"', apos: "'", lt: "<", gt: ">", ndash: "–", mdash: "—", hellip: "…",
+  lsquo: "‘", rsquo: "’", ldquo: "“", rdquo: "”", laquo: "«", raquo: "»", iexcl: "¡", iquest: "¿",
+  aacute: "á", eacute: "é", iacute: "í", oacute: "ó", uacute: "ú", ntilde: "ñ", uuml: "ü",
+  Aacute: "Á", Eacute: "É", Iacute: "Í", Oacute: "Ó", Uacute: "Ú", Ntilde: "Ñ", Uuml: "Ü",
+};
+
+const fromCode = (n: number, raw: string) => {
+  try {
+    return n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : raw;
+  } catch {
+    return raw;
+  }
+};
+
+/** Convierte entidades HTML (&#8211;, &#x2013;, &ndash;, &amp;...) en su caracter. Una sola pasada, sin doble decodificado. */
+export function decodeEntities(s: string): string {
+  return s.replace(/&(?:#(\d+)|#x([0-9a-f]+)|([a-z][a-z0-9]*));/gi, (raw, dec, hex, name) => {
+    if (dec) return fromCode(Number(dec), raw);
+    if (hex) return fromCode(parseInt(hex, 16), raw);
+    if (name === "amp") return "&";
+    return NAMED_ENTITIES[name] ?? raw;
+  });
+}
+
 export function stripHtml(s: string): string {
-  return s
-    .replace(/<[^>]*>/g, " ")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/\s+/g, " ")
-    .trim();
+  // Primero se quitan las etiquetas y despues se decodifica, para que "&lt;b&gt;" no se convierta en una etiqueta real
+  let out = decodeEntities(s.replace(/<[^>]*>/g, " "));
+  // Algunos feeds llegan con doble codificado ("&amp;#8211;"): si quedaron entidades numericas, se decodifican otra vez
+  if (/&#(?:\d+|x[0-9a-f]+);/i.test(out)) out = decodeEntities(out);
+  return out.replace(/\s+/g, " ").trim();
 }
 
 export function normalizeTitle(s: string): string {
