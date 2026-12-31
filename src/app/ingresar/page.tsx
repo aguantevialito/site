@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export default async function IngresarPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; next?: string }>;
+  searchParams: Promise<{ error?: string; next?: string; restablecida?: string }>;
 }) {
   const sp = await searchParams;
   const next = sp.next?.startsWith("/") && !sp.next.startsWith("//") ? sp.next : "/comunidad";
@@ -21,6 +21,12 @@ export default async function IngresarPage({
     <div className="mx-auto max-w-md px-4 py-6">
       <h1 className="font-display text-4xl font-bold uppercase">Ingresar</h1>
       <div className="mt-2 h-1 w-24 bg-gold-500" />
+
+      {sp.restablecida && (
+        <p role="status" className="mt-4 rounded border-l-4 border-gold-500 bg-gold-50 p-3">
+          Tu contraseña fue actualizada. Ya puedes ingresar.
+        </p>
+      )}
 
       {sp.error && (
         <p role="alert" className="mt-4 rounded border-l-4 border-red-700 bg-red-50 p-3 text-red-900">
@@ -39,6 +45,7 @@ export default async function IngresarPage({
           <input name="password" type="password" required autoComplete="current-password" className="rounded border border-neutral-400 p-2 font-normal" />
         </label>
         <button className="rounded bg-ink px-5 py-3 font-semibold text-gold-500 hover:bg-ink-soft">Ingresar</button>
+        <Link href="/recuperar" className="text-sm underline">¿Olvidaste tu contraseña?</Link>
       </form>
 
       <div className="mt-8">

@@ -79,6 +79,7 @@ model User {
   posts      Post[]
   columnLikes    ColumnLike[]
   columnComments ColumnComment[]
+  passwordResets PasswordResetToken[]
 
   @@unique([provider, providerId])
 }
@@ -188,4 +189,17 @@ model ColumnComment {
   createdAt       DateTime @default(now())
 
   @@index([columnSlug, status, createdAt])
+}
+
+// Enlaces de recuperacion de contrasena. Se guarda solo el hash del token; caduca y es de un solo uso.
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
 }
