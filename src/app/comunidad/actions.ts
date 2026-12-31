@@ -59,3 +59,30 @@ export async function createPost(formData: FormData) {
   revalidatePath(`/comunidad/hilo/${threadId}`);
   redirect(`/comunidad/hilo/${threadId}#respuestas`);
 }
+
+async function requireModerator() {
+  const session = await auth();
+  if (session?.user?.role !== "ADMIN") throw new Error("No autorizado");
+}
+
+/** Solo moderadores (rol ADMIN). Borra el hilo con todas sus respuestas. */
+export async function deleteThread(formData: FormData) {
+  await requireModerator();
+  const id = clean(formData.get("id"));
+  if (!id) return;
+  await db.thread.deleteMany({ where: { id } });
+  revalidatePath("/comunidad");
+  redirect("/comunidad#foro");
+}
+
+/** Solo moderadores (rol ADMIN). Borra una respuesta del foro. */
+export async function deletePost(formData: FormData) {
+  await requireModerator();
+  const id = clean(formData.get("id"));
+  const threadId = clean(formData.get("threadId"));
+  if (!id) return;
+  await db.post.deleteMany({ where: { id } });
+  revalidatePath("/comunidad");
+  if (threadId) revalidatePath(`/comunidad/hilo/${threadId}`);
+  redirect(threadId ? `/comunidad/hilo/${threadId}#respuestas` : "/comunidad");
+}

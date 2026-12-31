@@ -87,7 +87,7 @@ export default async function ColumnaPage({ params, searchParams }: Props) {
         <StatsLine stats={{ likes, comments: comments.length }} className="text-neutral-700" />
       </div>
 
-      <SignedCommentsSection slug={slug} comments={comments} loggedIn={!!userId} aviso={aviso} />
+      <SignedCommentsSection slug={slug} comments={comments} loggedIn={!!userId} aviso={aviso} isMod={session?.user?.role === "ADMIN"} />
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
     </article>

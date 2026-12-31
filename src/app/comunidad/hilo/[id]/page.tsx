@@ -6,7 +6,8 @@ import AuthPanel from "@/components/AuthPanel";
 import AuthorLine from "@/components/AuthorLine";
 import { db } from "@/lib/db";
 import { fmtDateTime, LIMITS } from "@/lib/community";
-import { createPost } from "../../actions";
+import ModDeleteForm from "@/components/ModDeleteForm";
+import { createPost, deletePost, deleteThread } from "../../actions";
 
 export const dynamic = "force-dynamic";
 
@@ -44,6 +45,7 @@ export default async function HiloPage({ params, searchParams }: Props) {
   const { aviso } = await searchParams;
   const [t, session] = await Promise.all([getThread(id), auth()]);
   if (!t) notFound();
+  const isMod = session?.user?.role === "ADMIN";
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-6">
@@ -60,6 +62,16 @@ export default async function HiloPage({ params, searchParams }: Props) {
           </time>
         </header>
         <p className="mt-3 whitespace-pre-line break-words text-justify hyphens-auto">{t.body}</p>
+        {isMod && (
+          <div className="mt-3 flex justify-end">
+            <ModDeleteForm
+              action={deleteThread}
+              fields={{ id: t.id }}
+              label="Eliminar hilo"
+              confirmText="¿Eliminar este hilo y todas sus respuestas?"
+            />
+          </div>
+        )}
       </article>
 
       <section id="respuestas" aria-labelledby="t-resp" className="mt-8 scroll-mt-6">
@@ -88,6 +100,15 @@ export default async function HiloPage({ params, searchParams }: Props) {
                     </time>
                   </header>
                   <p className="mt-2 whitespace-pre-line break-words text-justify hyphens-auto">{p.body}</p>
+                  {isMod && (
+                    <div className="mt-2 flex justify-end">
+                      <ModDeleteForm
+                        action={deletePost}
+                        fields={{ id: p.id, threadId: t.id }}
+                        confirmText="¿Eliminar esta respuesta?"
+                      />
+                    </div>
+                  )}
                 </article>
               </li>
             ))}

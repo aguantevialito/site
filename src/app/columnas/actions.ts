@@ -80,3 +80,16 @@ export async function addComment(formData: FormData) {
   redirect(returnTo(formData, slug, "#comentarios"));
 }
 
+/** Solo moderadores (rol ADMIN). Borra un comentario de una columna. */
+export async function deleteColumnComment(formData: FormData) {
+  const session = await auth();
+  if (session?.user?.role !== "ADMIN") throw new Error("No autorizado");
+  const id = String(formData.get("id") ?? "");
+  const slug = validSlug(formData);
+  if (!id || !slug) return;
+  await db.columnComment.deleteMany({ where: { id, columnSlug: slug } });
+  revalidatePath(back(slug));
+  revalidatePath("/columnas");
+  revalidatePath("/");
+  redirect(back(slug, "#comentarios"));
+}

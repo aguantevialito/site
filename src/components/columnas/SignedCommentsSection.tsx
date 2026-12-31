@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { addComment } from "@/app/columnas/actions";
+import { addComment, deleteColumnComment } from "@/app/columnas/actions";
+import ModDeleteForm from "@/components/ModDeleteForm";
 import { fmtDateTime } from "@/lib/community";
 import { COMMENT_LIMITS } from "@/lib/column-limits";
 
@@ -15,11 +16,13 @@ export default function SignedCommentsSection({
   comments,
   loggedIn,
   aviso,
+  isMod = false,
 }: {
   slug: string;
   comments: SignedComment[];
   loggedIn: boolean;
   aviso?: string;
+  isMod?: boolean;
 }) {
   const next = encodeURIComponent(`/columnas/${slug}`);
   return (
@@ -68,9 +71,18 @@ export default function SignedCommentsSection({
             <li key={c.id}>
               <article className="rounded-lg border border-neutral-200 p-4">
                 <p className="whitespace-pre-line break-words text-justify hyphens-auto">{c.body}</p>
-                <footer className="mt-3 text-sm text-neutral-700">
-                  — <strong>{c.authorSignature}</strong> ·{" "}
-                  <time dateTime={c.createdAt.toISOString()}>{fmtDateTime(c.createdAt)}</time>
+                <footer className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm text-neutral-700">
+                  <span>
+                    — <strong>{c.authorSignature}</strong> ·{" "}
+                    <time dateTime={c.createdAt.toISOString()}>{fmtDateTime(c.createdAt)}</time>
+                  </span>
+                  {isMod && (
+                    <ModDeleteForm
+                      action={deleteColumnComment}
+                      fields={{ id: c.id, slug }}
+                      confirmText="¿Eliminar este comentario?"
+                    />
+                  )}
                 </footer>
               </article>
             </li>
