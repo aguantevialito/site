@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { discoverVideos } from "@/lib/videos/discover";
 import { reinterpretLocalAsUtc, resolveDate, type PublisherSignal } from "./dates";
 import { fetchArticleText } from "./article-text";
+import { repairArticleEntities } from "./fix-entities";
 import { fetchDirectFeed, fetchSitemap, fetchSource, type RawItem } from "./fetch";
 import { baseDomain, fetchPageMeta, sameSite } from "./page-meta";
 import { rewriteArticle } from "./rewrite";
@@ -183,6 +184,9 @@ export async function runIngest(): Promise<IngestResult> {
   running = true;
   try {
     const now = new Date();
+
+    // 0. Reparar textos guardados con entidades HTML sin decodificar ("&#8211;"). Si no hay, no hace nada.
+    await repairArticleEntities().catch((e) => result.errors.push(`Reparar entidades: ${(e as Error).message.slice(0, 80)}`));
 
     // 1. Buscar: Google News (nacional) + feeds y mapas de noticias de medios regionales
     const google = getSources();

@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { cleanArticle } from "@/lib/news/queries";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -9,6 +10,7 @@ const esc = (s: string) =>
 export async function GET() {
   const items = await db.article
     .findMany({ where: { status: "PUBLISHED" }, orderBy: { publishedAt: "desc" }, take: 30 })
+    .then((rows) => rows.map(cleanArticle))
     .catch(() => []);
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
