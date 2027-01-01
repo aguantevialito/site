@@ -41,6 +41,7 @@ export const NAV: NavItem[] = [
     children: [
       { label: "Foro", href: "/comunidad" },
       { label: "Nosotros", href: "/comunidad/nosotros" },
+      { label: "Mapa de la hinchada", href: "/comunidad/mapa" },
     ],
   },
   { label: "Socios", href: "/socios" },
@@ -50,7 +51,7 @@ export const NAV: NavItem[] = [
 ];
 
 export const IMPLEMENTED = [
-  "/", "/noticias", "/columnas", "/comunidad", "/comunidad/nosotros", "/club", "/club/historia", "/club/directorio", "/club/palmares", "/club/estadio",
+  "/", "/noticias", "/columnas", "/comunidad", "/comunidad/nosotros", "/comunidad/mapa", "/club", "/club/historia", "/club/directorio", "/club/palmares", "/club/estadio",
   "/plantel-profesional", "/futbol-joven", "/multimedia", "/multimedia/galerias", "/multimedia/galerias/camisetas", "/multimedia/videos", "/socios", "/apoyanos", "/tienda", "/contacto",
 ];
 
