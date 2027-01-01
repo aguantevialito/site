@@ -15,12 +15,25 @@ export default function ContactoPage() {
       ads={false}
       title="Contacto"
       intro="Canales para comunicarte con el club y con la comunidad de hinchas."
-      sources={[SRC.oficial, SRC.tenisMesa]}
+      sources={[SRC.oficial, SRC.ramaFormativa, SRC.tenisMesa]}
     >
       <ul className="space-y-3">
         <li>
           <strong>Sitio oficial del club: </strong>
-          Sin información oficial
+          <a href="https://cdfvial.cl/" target="_blank" rel="noopener noreferrer" className="underline">
+            cdfvial.cl
+          </a>
+        </li>
+        <li>
+          <strong>Rama formativa: </strong>
+          <a
+            href="https://www.instagram.com/fernandezvial_ramaformativa/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline"
+          >
+            @fernandezvial_ramaformativa en Instagram
+          </a>
         </li>
         <li>
           <strong>Sede social: </strong>calle O'Higgins, Concepción.
