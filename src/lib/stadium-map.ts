@@ -2,12 +2,52 @@ import { cookies } from "next/headers";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 
-/** Tamano de la foto public/mapa/estadio.jpg. Los poligonos usan estas coordenadas y el SVG usa el mismo viewBox. */
-export const PHOTO_W = 1000;
-export const PHOTO_H = 536;
-export const PHOTO_SRC = "/mapa/estadio.jpg";
-
 export type Pt = [number, number];
+
+/** Mapas disponibles. Cada uno tiene su foto, sus zonas y sus registros (un hincha puede marcar un lugar en cada mapa). */
+export type MapKey = "estadio" | "publico";
+
+export type MapConfig = {
+  key: MapKey;
+  /** Foto en /public. Los poligonos usan las coordenadas de la foto y el SVG usa el mismo viewBox. */
+  src: string;
+  w: number;
+  h: number;
+  /** Texto de la cabecera del mapa */
+  heading: string;
+  alt: string;
+  path: string;
+};
+
+export const MAPS: Record<MapKey, MapConfig> = {
+  estadio: {
+    key: "estadio",
+    src: "/mapa/estadio.jpg",
+    w: 1000,
+    h: 536,
+    heading: "Estadio Ester Roa Rebolledo",
+    alt: "Fotografía panorámica del estadio con las graderías",
+    path: "/comunidad/mapa",
+  },
+  publico: {
+    key: "publico",
+    src: "/mapa/galeria-superior.jpg",
+    w: 1080,
+    h: 568,
+    heading: "Galería superior · Furia Guerrera",
+    alt: "Galería superior del estadio llena de hinchas de Fernández Vial",
+    path: "/comunidad/mapa-publico",
+  },
+};
+
+export function mapKey(raw: unknown): MapKey {
+  return raw === "publico" ? "publico" : "estadio";
+}
+
+// Compatibilidad con el mapa original
+export const PHOTO_W = MAPS.estadio.w;
+export const PHOTO_H = MAPS.estadio.h;
+export const PHOTO_SRC = MAPS.estadio.src;
 
 export type ZoneDTO = {
   id: number;
@@ -86,7 +126,33 @@ const UPPER_BOTTOM: Poly = [[0, 243], [100, 234], [200, 230], [300, 229], [500, 
 const LOWER_TOP: Poly = [[0, 250], [100, 243], [200, 238], [300, 236], [955, 236]];
 const LOWER_BOTTOM: Poly = [[0, 298], [60, 290], [150, 268], [230, 257], [300, 254], [500, 252], [700, 249], [955, 248]];
 
-export function defaultZones(): { number: number; label: string; points: Poly }[] {
+/** Divide una franja (entre dos polilineas) en cols x rows, siguiendo la curvatura de ambos bordes. */
+function grid(top: Poly, bottom: Poly, x0: number, x1: number, cols: number, rows: number): Poly[] {
+  const out: Poly[] = [];
+  const at = (x: number, v: number): Pt => [r1(x), r1(sample(top, x) + (sample(bottom, x) - sample(top, x)) * v)];
+  const step = (x1 - x0) / cols;
+  for (let r = 0; r < rows; r++)
+    for (let c = 0; c < cols; c++) {
+      const a = x0 + c * step;
+      const b = a + step;
+      out.push([at(a, r / rows), at(b, r / rows), at(b, (r + 1) / rows), at(a, (r + 1) / rows)]);
+    }
+  return out;
+}
+
+// Galeria superior con publico (foto 1080 x 568): la hinchada ocupa desde bajo el techo hasta los lienzos.
+const CROWD_TOP: Poly = [[10, 168], [300, 166], [540, 165], [800, 164], [1062, 166]];
+const CROWD_BOTTOM: Poly = [[10, 262], [300, 261], [540, 260], [800, 258], [1062, 258]];
+
+export function defaultZones(map: MapKey = "estadio"): { number: number; label: string; points: Poly }[] {
+  if (map === "publico") {
+    const rows = ["Fila alta", "Fila media alta", "Fila media baja", "Fila baja"];
+    return grid(CROWD_TOP, CROWD_BOTTOM, 10, 1062, 10, 4).map((poly, i) => ({
+      number: i + 1,
+      label: `Galería superior · ${rows[Math.floor(i / 10)]}`,
+      points: poly,
+    }));
+  }
   const shapes: { label: string; poly: Poly }[] = [
     ...band(UPPER_TOP, UPPER_BOTTOM, 0, 955, 12).map((poly) => ({ label: "Galería alta", poly })),
     ...band(LOWER_TOP, LOWER_BOTTOM, 0, 955, 12).map((poly) => ({ label: "Galería baja", poly })),
@@ -99,15 +165,16 @@ export function defaultZones(): { number: number; label: string; points: Poly }[
 // ---------------------------------------------------------------- validacion
 
 /** Devuelve los puntos limpios o null si no son un poligono valido dentro de la foto. */
-export function parsePoints(raw: unknown): Pt[] | null {
+export function parsePoints(raw: unknown, map: MapKey = "estadio"): Pt[] | null {
   if (!Array.isArray(raw) || raw.length < 3 || raw.length > 60) return null;
+  const { w, h } = MAPS[map];
   const out: Pt[] = [];
   for (const p of raw) {
     if (!Array.isArray(p) || p.length !== 2) return null;
     const x = Number(p[0]);
     const y = Number(p[1]);
     if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
-    out.push([r1(Math.min(PHOTO_W, Math.max(0, x))), r1(Math.min(PHOTO_H, Math.max(0, y)))]);
+    out.push([r1(Math.min(w, Math.max(0, x))), r1(Math.min(h, Math.max(0, y)))]);
   }
   return out;
 }
@@ -128,20 +195,20 @@ export function cleanLabel(raw: unknown): string {
 
 // ---------------------------------------------------------------- base de datos
 
-let seeding: Promise<unknown> | null = null;
+const seeding: Partial<Record<MapKey, Promise<unknown>>> = {};
 
-/** Crea las zonas por defecto la primera vez (tabla vacia). */
-export async function ensureZones() {
-  if ((await db.stadiumZone.count()) > 0) return;
-  seeding ??= db.stadiumZone
+/** Crea las zonas por defecto de un mapa la primera vez (sin zonas). */
+export async function ensureZones(map: MapKey = "estadio") {
+  if ((await db.stadiumZone.count({ where: { map } })) > 0) return;
+  seeding[map] ??= db.stadiumZone
     .createMany({
-      data: defaultZones().map((z) => ({ number: z.number, label: z.label, points: z.points })),
+      data: defaultZones(map).map((z) => ({ map, number: z.number, label: z.label, points: z.points })),
       skipDuplicates: true,
     })
     .finally(() => {
-      seeding = null;
+      delete seeding[map];
     });
-  await seeding;
+  await seeding[map];
 }
 
 export const VOTER_COOKIE = "vial_vid";
@@ -164,18 +231,18 @@ export async function getVoter(): Promise<Voter> {
   };
 }
 
-export async function getMapState(voter: Voter | null, includeInactive = false): Promise<MapState> {
-  await ensureZones();
+export async function getMapState(voter: Voter | null, includeInactive = false, map: MapKey = "estadio"): Promise<MapState> {
+  await ensureZones(map);
   const [zones, groups] = await Promise.all([
-    db.stadiumZone.findMany({ where: includeInactive ? {} : { active: true }, orderBy: { number: "asc" } }),
-    db.zoneVote.groupBy({ by: ["zoneId"], _count: { _all: true } }),
+    db.stadiumZone.findMany({ where: includeInactive ? { map } : { map, active: true }, orderBy: { number: "asc" } }),
+    db.zoneVote.groupBy({ by: ["zoneId"], where: { map }, _count: { _all: true } }),
   ]);
   const counts = new Map(groups.map((g) => [g.zoneId, g._count._all]));
   const list: ZoneDTO[] = zones.map((z) => ({
     id: z.id,
     number: z.number,
     label: z.label,
-    points: parsePoints(z.points) ?? [],
+    points: parsePoints(z.points, map) ?? [],
     active: z.active,
     count: counts.get(z.id) ?? 0,
   }));
@@ -199,7 +266,7 @@ export async function getMapState(voter: Voter | null, includeInactive = false):
   let identity: MapState["identity"] = "anon";
   if (voter) {
     const keys = [voter.userId ? `u:${voter.userId}` : null, voter.anon].filter(Boolean) as string[];
-    const vote = keys.length ? await db.zoneVote.findFirst({ where: { voterKey: { in: keys } }, orderBy: { voterKey: "desc" } }) : null;
+    const vote = keys.length ? await db.zoneVote.findFirst({ where: { map, voterKey: { in: keys } }, orderBy: { voterKey: "desc" } }) : null;
     const z = vote && counted.find((c) => c.id === vote.zoneId);
     if (vote && z) {
       mine = { zoneId: z.id, number: z.number, alias: vote.alias ?? "", count: z.count, pct: pct(z.count) };

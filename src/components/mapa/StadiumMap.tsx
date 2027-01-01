@@ -2,15 +2,23 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { MapState, Pt, ZoneDTO } from "@/lib/stadium-map";
+import type { MapConfig, MapState, Pt, ZoneDTO } from "@/lib/stadium-map";
 
-const W = 1000;
-const H = 536;
 const GOLD = "#FFD600";
-const API = "/api/mapa-hinchada";
 
-async function call(method: "GET" | "POST" | "DELETE", body?: unknown): Promise<MapState> {
-  const r = await fetch(API, {
+export type MapView = Pick<MapConfig, "key" | "src" | "w" | "h" | "heading" | "alt">;
+
+const DEFAULT_VIEW: MapView = {
+  key: "estadio",
+  src: "/mapa/estadio.jpg",
+  w: 1000,
+  h: 536,
+  heading: "Estadio Ester Roa Rebolledo",
+  alt: "Fotografía panorámica del estadio con las graderías",
+};
+
+async function call(api: string, method: "GET" | "POST" | "DELETE", body?: unknown): Promise<MapState> {
+  const r = await fetch(api, {
     method,
     cache: "no-store",
     credentials: "same-origin",
@@ -28,7 +36,11 @@ const n2 = (n: number) => String(n).padStart(2, "0");
 const fmt = (n: number) => n.toLocaleString("es-CL");
 const hinchas = (n: number) => (n === 1 ? "1 hincha se ubica aquí" : `${fmt(n)} hinchas se ubican aquí`);
 
-export default function StadiumMap({ initial }: { initial: MapState }) {
+/** map: foto y textos del mapa. Sin map se usa el mapa original del estadio. */
+export default function StadiumMap({ initial, map = DEFAULT_VIEW }: { initial: MapState; map?: MapView }) {
+  const W = map.w;
+  const H = map.h;
+  const API = `/api/mapa-hinchada?mapa=${map.key}`;
   const [state, setState] = useState<MapState>(initial);
   const [heat, setHeat] = useState(false);
   const [hover, setHover] = useState<number | null>(null);
@@ -52,7 +64,7 @@ export default function StadiumMap({ initial }: { initial: MapState }) {
   // Datos casi en tiempo real: se refrescan cada 30 s mientras la pestaña esta visible.
   useEffect(() => {
     const tick = () => {
-      if (document.visibilityState === "visible") call("GET").then(setState).catch(() => {});
+      if (document.visibilityState === "visible") call(API, "GET").then(setState).catch(() => {});
     };
     const id = setInterval(tick, 30_000);
     document.addEventListener("visibilitychange", tick);
@@ -60,7 +72,7 @@ export default function StadiumMap({ initial }: { initial: MapState }) {
       clearInterval(id);
       document.removeEventListener("visibilitychange", tick);
     };
-  }, []);
+  }, [API]);
 
   useEffect(() => {
     if (!pending) return;
@@ -85,7 +97,7 @@ export default function StadiumMap({ initial }: { initial: MapState }) {
     setBusy(true);
     setError("");
     try {
-      const next = await call("POST", { zoneId: pending.id, alias });
+      const next = await call(API, "POST", { zoneId: pending.id, alias });
       setState(next);
       setPending(null);
       say("💛🖤 ¡Tu lugar en la galería ya está marcado! Porque el Vial se lleva en el corazón.");
@@ -100,7 +112,7 @@ export default function StadiumMap({ initial }: { initial: MapState }) {
     if (busy || !window.confirm("¿Eliminar tu marca del mapa?")) return;
     setBusy(true);
     try {
-      setState(await call("DELETE"));
+      setState(await call(API, "DELETE"));
       say("Tu marca fue eliminada del mapa.");
     } catch (e) {
       say(e instanceof Error ? e.message : "No se pudo eliminar.");
@@ -205,7 +217,7 @@ export default function StadiumMap({ initial }: { initial: MapState }) {
       <section aria-label="Mapa de las graderías del estadio" className="mt-4 overflow-hidden rounded-2xl border border-[#FFD600]/30 bg-[#111] shadow-2xl">
         <div className="flex items-center justify-between gap-3 bg-[#111] px-4 py-3 text-xs text-white/70 sm:text-sm">
           <span>
-            <strong className="text-white">Estadio Ester Roa Rebolledo</strong> · Selecciona una zona de las graderías
+            <strong className="text-white">{map.heading}</strong> · Selecciona una zona de las graderías
           </span>
           <span className="shrink-0 font-display tracking-widest text-[#FFD600]">{heat ? "🔥 MAPA DE CALOR" : "MAPA INTERACTIVO"}</span>
         </div>
@@ -221,7 +233,7 @@ export default function StadiumMap({ initial }: { initial: MapState }) {
         >
           <div className="relative" style={{ width: `${zoom * 100}%`, aspectRatio: `${W} / ${H}` }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/mapa/estadio.jpg" alt="Fotografía panorámica del estadio con las graderías" width={W} height={H} className="absolute inset-0 size-full select-none" draggable={false} />
+            <img src={map.src} alt={map.alt} width={W} height={H} className="absolute inset-0 size-full select-none" draggable={false} />
             <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 size-full" role="group" aria-label="Zonas de las graderías">
               {state.zones.map((z) => (
                 <polygon

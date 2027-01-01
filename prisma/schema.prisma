@@ -204,11 +204,13 @@ model PasswordResetToken {
   @@index([userId])
 }
 
-/// Mapa de la hinchada: sector de la grada dibujado sobre la foto del estadio (public/mapa/estadio.jpg).
+/// Mapa de la hinchada: sector de la grada dibujado sobre una foto (ver MAPS en src/lib/stadium-map.ts).
 model StadiumZone {
   id        Int        @id @default(autoincrement())
-  /// Numero visible para el hincha (editable por el admin)
-  number    Int        @unique
+  /// Mapa al que pertenece: "estadio" (foto vacia) | "publico" (galeria superior con publico)
+  map       String     @default("estadio")
+  /// Numero visible para el hincha (editable por el admin), unico dentro de cada mapa
+  number    Int
   label     String     @default("")
   /// [[x, y], ...] en coordenadas de la foto (1000 x 536)
   points    Json
@@ -216,13 +218,16 @@ model StadiumZone {
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
   votes     ZoneVote[]
+
+  @@unique([map, number])
 }
 
-/// Lugar habitual de un hincha. Una sola fila por voterKey, asi cambiar de zona actualiza y no duplica.
+/// Lugar habitual de un hincha. Una sola fila por (mapa, voterKey), asi cambiar de zona actualiza y no duplica.
 /// voterKey: "a:<id anonimo de la cookie>" o "u:<id de usuario>". Un id anonimo no garantiza una persona unica.
 model ZoneVote {
   id        String      @id @default(cuid())
-  voterKey  String      @unique
+  map       String      @default("estadio")
+  voterKey  String
   zoneId    Int
   zone      StadiumZone @relation(fields: [zoneId], references: [id], onDelete: Restrict)
   alias     String?
@@ -230,5 +235,6 @@ model ZoneVote {
   createdAt DateTime    @default(now())
   updatedAt DateTime    @updatedAt
 
+  @@unique([map, voterKey])
   @@index([zoneId])
 }

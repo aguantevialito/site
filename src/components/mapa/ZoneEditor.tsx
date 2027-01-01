@@ -2,10 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import type { MapState, Pt } from "@/lib/stadium-map";
-
-const W = 1000;
-const H = 536;
-const API = "/api/admin/mapa";
+import type { MapView } from "./StadiumMap";
 
 type EZone = {
   key: string;
@@ -25,7 +22,10 @@ function fromState(s: MapState): EZone[] {
   return s.zones.map((z) => ({ key: `z${z.id}`, id: z.id, number: z.number, label: z.label, active: z.active, points: z.points, count: z.count, dirty: false }));
 }
 
-export default function ZoneEditor({ initial }: { initial: MapState }) {
+export default function ZoneEditor({ initial, map }: { initial: MapState; map: MapView }) {
+  const W = map.w;
+  const H = map.h;
+  const API = `/api/admin/mapa?mapa=${map.key}`;
   const [zones, setZones] = useState<EZone[]>(() => fromState(initial));
   const [sel, setSel] = useState<string | null>(zones[0]?.key ?? null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -74,7 +74,9 @@ export default function ZoneEditor({ initial }: { initial: MapState }) {
   function newZone() {
     const max = Math.max(0, ...zones.map((z) => z.number));
     const key = `n${Date.now()}`;
-    const points: Pt[] = [[440, 260], [560, 260], [560, 300], [440, 300]];
+    const cx = W / 2;
+    const cy = H / 2;
+    const points: Pt[] = [[cx - 60, cy - 20], [cx + 60, cy - 20], [cx + 60, cy + 20], [cx - 60, cy + 20]];
     setZones((zs) => [...zs, { key, id: null, number: max + 1, label: "", active: true, points, count: 0, dirty: true }]);
     setSel(key);
     setMsg({ ok: true, text: "Zona nueva: mueve sus vértices sobre la grada y guarda." });
@@ -122,7 +124,7 @@ export default function ZoneEditor({ initial }: { initial: MapState }) {
     }
     if (!window.confirm(`¿Eliminar la zona ${cur.number}?`)) return;
     setBusy(true);
-    const r = await fetch(`${API}?id=${cur.id}`, { method: "DELETE" });
+    const r = await fetch(`${API}&id=${cur.id}`, { method: "DELETE" });
     const j = await r.json().catch(() => ({}));
     setBusy(false);
     if (!r.ok) return setMsg({ ok: false, text: j.error ?? "No se pudo eliminar." });
@@ -138,7 +140,7 @@ export default function ZoneEditor({ initial }: { initial: MapState }) {
         <div className="overflow-hidden rounded-xl border border-neutral-300 bg-black">
           <div className="relative w-full" style={{ aspectRatio: `${W} / ${H}` }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/mapa/estadio.jpg" alt="Foto del estadio" className="absolute inset-0 size-full select-none" draggable={false} />
+            <img src={map.src} alt={map.alt} className="absolute inset-0 size-full select-none" draggable={false} />
             <svg
               ref={svg}
               viewBox={`0 0 ${W} ${H}`}
@@ -256,8 +258,8 @@ export default function ZoneEditor({ initial }: { initial: MapState }) {
         <div className="rounded-xl border border-neutral-300 p-4 text-sm">
           <div className="font-semibold">Estadísticas: {total} hinchas en zonas activas</div>
           <div className="mt-2 flex flex-wrap gap-3">
-            <a className="underline" href="/api/admin/mapa/export?tipo=zonas">Exportar resumen por zona (CSV)</a>
-            <a className="underline" href="/api/admin/mapa/export?tipo=registros">Exportar registros (CSV)</a>
+            <a className="underline" href={`/api/admin/mapa/export?mapa=${map.key}&tipo=zonas`}>Exportar resumen por zona (CSV)</a>
+            <a className="underline" href={`/api/admin/mapa/export?mapa=${map.key}&tipo=registros`}>Exportar registros (CSV)</a>
           </div>
         </div>
 
