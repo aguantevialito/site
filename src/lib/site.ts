@@ -5,7 +5,7 @@ export const SITE_DESCRIPTION =
 
 /** Único enlace de pago de los aportes voluntarios (Mercado Pago). El monto lo ingresa el visitante en Mercado Pago. */
 export const DONATION_PAYMENT_URL = "https://link.mercadopago.cl/agv";
-/** Página informativa de aportes. Menú, noticias y pie de página dirigen aquí. */
+/** Página informativa de aportes. Noticias y pie de página dirigen aquí (no está en el menú). */
 export const DONATION_PAGE = "/apoyanos";
 
 export type NavItem = { label: string; href: string; children?: NavItem[] };
@@ -46,7 +46,6 @@ export const NAV: NavItem[] = [
   },
   { label: "Socios", href: "/socios" },
   { label: "Tienda", href: "/tienda" },
-  { label: "❤️ Apóyanos", href: "/apoyanos" },
   { label: "Contacto", href: "/contacto" },
 ];
 
