@@ -350,6 +350,8 @@ export default function StadiumMap({ initial, map = DEFAULT_VIEW }: { initial: M
           </div>
         </div>
 
+        <ZoneRoster zones={state.zones} mineId={mineId} onPick={open} />
+
         <div className="mt-4 rounded-2xl bg-[#242424] p-5 ring-1 ring-[#FFD600]/30">
           <h2 className="font-display text-xl font-bold uppercase tracking-wide text-[#FFD600]">💛 Tu rincón en la galería</h2>
           {state.mine && mineZone ? (
@@ -371,7 +373,7 @@ export default function StadiumMap({ initial, map = DEFAULT_VIEW }: { initial: M
               "Tu marca está asociada a tu cuenta, así que la recuperas desde cualquier dispositivo."
             ) : (
               <>
-                <Link href="/ingresar" className="font-semibold text-[#FFD600] underline">Inicia sesión</Link> si quieres asociarla a tu cuenta y conservarla entre dispositivos. El apodo es opcional y no pedimos datos personales.
+                <Link href="/ingresar" className="font-semibold text-[#FFD600] underline">Inicia sesión</Link> si quieres asociarla a tu cuenta y conservarla entre dispositivos. El apodo es opcional, no pedimos datos personales.
               </>
             )}
           </div>
@@ -393,7 +395,14 @@ export default function StadiumMap({ initial, map = DEFAULT_VIEW }: { initial: M
               <span className="block text-sm text-white/70">🟡 {hinchas(pending.count)}{pending.id === mineId ? " · ya es tu lugar" : ""}</span>
               {state.mine && pending.id !== mineId && <span className="block text-sm text-white/60">Se reemplazará tu marca actual (Zona {state.mine.number}).</span>}
             </div>
+            {pending.aliases.length > 0 && (
+              <div className="mt-3 text-sm text-white/70">
+                <span className="font-semibold text-white/85">Alientan aquí:</span> {pending.aliases.slice(0, 6).join(", ")}
+                {pending.named > 6 ? ` y ${fmt(pending.named - 6)} más` : ""}
+              </div>
+            )}
             <label htmlFor="mapa-alias" className="mt-4 block text-sm font-semibold">Tu apodo (opcional)</label>
+            <span className="block text-xs text-white/55">Se mostrará a otros hinchas en la lista de la zona. Déjalo vacío si prefieres no aparecer.</span>
             <input id="mapa-alias" value={alias} maxLength={30} onChange={(e) => setAlias(e.target.value)} placeholder="Ej.: Aurinegro de corazón" autoFocus className="mt-1 w-full rounded-lg border border-white/25 bg-black/50 px-3 py-3 text-base text-white placeholder:text-white/40" />
             {error && <div role="alert" className="mt-3 rounded-lg bg-red-950 p-3 text-sm text-red-200">{error}</div>}
             <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
@@ -420,5 +429,83 @@ function Stat({ label, value, sub }: { label: string; value: string; sub?: strin
       <div className="mt-1 font-display text-2xl font-bold text-[#FFD600] sm:text-3xl">{value}</div>
       {sub && <div className="mt-0.5 text-xs text-white/60 sm:text-sm">{sub}</div>}
     </div>
+  );
+}
+
+/** Lista de zonas con hinchas registrados y sus apodos. Cada zona se despliega para ver los nombres. */
+function ZoneRoster({ zones, mineId, onPick }: { zones: ZoneDTO[]; mineId: number | null; onPick: (z: ZoneDTO) => void }) {
+  const [q, setQ] = useState("");
+  const withFans = zones.filter((z) => z.count > 0).sort((a, b) => a.number - b.number);
+  const term = q.trim().toLowerCase();
+  const shown = term
+    ? withFans.filter((z) => String(z.number) === term || z.label.toLowerCase().includes(term) || z.aliases.some((a) => a.toLowerCase().includes(term)))
+    : withFans;
+
+  return (
+    <section aria-labelledby="mapa-lista" className="mt-4 rounded-2xl bg-[#111] p-5 ring-1 ring-white/10">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="mapa-lista" className="font-display text-xl font-bold uppercase tracking-wide text-[#FFD600]">📋 Hinchas por zona</h2>
+        {withFans.length > 0 && (
+          <input
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Buscar apodo o número de zona"
+            aria-label="Buscar en la lista de hinchas por zona"
+            className="min-h-11 w-full rounded-full border border-white/25 bg-black/50 px-4 text-sm text-white placeholder:text-white/40 sm:w-72"
+          />
+        )}
+      </div>
+      {withFans.length === 0 ? (
+        <div className="mt-4 text-white/65">Todavía nadie marcó su lugar en este mapa.</div>
+      ) : shown.length === 0 ? (
+        <div className="mt-4 text-white/65">No hay coincidencias para “{q}”.</div>
+      ) : (
+        <ul className="mt-4 grid gap-2 md:grid-cols-2">
+          {shown.map((z) => {
+            const anon = z.count - z.named;
+            const hiddenNamed = z.named - z.aliases.length;
+            return (
+              <li key={z.id}>
+                <details open={!!term} className="group rounded-xl bg-white/5 ring-1 ring-white/10 open:ring-[#FFD600]/40">
+                  <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-2">
+                    <span>
+                      <strong>Zona {String(z.number).padStart(2, "0")}</strong>
+                      {z.id === mineId && <span className="ml-1 text-[#FFD600]">📍 tu lugar</span>}
+                      {z.label && <span className="block text-xs text-white/55">{z.label}</span>}
+                    </span>
+                    <span className="flex shrink-0 items-center gap-2 text-sm tabular-nums text-white/80">
+                      {fmt(z.count)} {z.count === 1 ? "hincha" : "hinchas"}
+                      <span aria-hidden="true" className="transition-transform group-open:rotate-180">▾</span>
+                    </span>
+                  </summary>
+                  <div className="border-t border-white/10 px-4 py-3 text-sm">
+                    {z.aliases.length > 0 ? (
+                      <ul className="flex flex-wrap gap-1.5">
+                        {z.aliases.map((a, i) => (
+                          <li key={`${a}-${i}`} className="rounded-full bg-[#FFD600]/15 px-2.5 py-1 text-[#FFE566]">{a}</li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <div className="text-white/60">Nadie dejó apodo en esta zona.</div>
+                    )}
+                    {hiddenNamed > 0 && <div className="mt-2 text-white/55">+ {fmt(hiddenNamed)} apodos más</div>}
+                    {anon > 0 && (
+                      <div className="mt-2 text-white/55">
+                        {z.aliases.length > 0 ? "y " : ""}
+                        {fmt(anon)} {anon === 1 ? "hincha" : "hinchas"} sin apodo
+                      </div>
+                    )}
+                    <button type="button" onClick={() => onPick(z)} className="mt-3 min-h-10 rounded-full border border-white/30 px-4 text-sm font-semibold hover:border-[#FFD600]">
+                      📍 ¡Aquí voy yo!
+                    </button>
+                  </div>
+                </details>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
   );
 }

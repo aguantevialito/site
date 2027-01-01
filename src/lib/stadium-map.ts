@@ -56,7 +56,14 @@ export type ZoneDTO = {
   points: Pt[];
   active: boolean;
   count: number;
+  /** Apodos de los hinchas registrados en la zona (solo quienes escribieron uno), del mas reciente al mas antiguo. */
+  aliases: string[];
+  /** Total de hinchas con apodo en la zona (puede superar aliases.length). */
+  named: number;
 };
+
+/** Maximo de apodos que se envian por zona; el resto se informa como numero. */
+export const ALIASES_PER_ZONE = 60;
 
 export type MapState = {
   zones: ZoneDTO[];
@@ -233,11 +240,25 @@ export async function getVoter(): Promise<Voter> {
 
 export async function getMapState(voter: Voter | null, includeInactive = false, map: MapKey = "estadio"): Promise<MapState> {
   await ensureZones(map);
-  const [zones, groups] = await Promise.all([
+  const [zones, groups, named] = await Promise.all([
     db.stadiumZone.findMany({ where: includeInactive ? { map } : { map, active: true }, orderBy: { number: "asc" } }),
     db.zoneVote.groupBy({ by: ["zoneId"], where: { map }, _count: { _all: true } }),
+    db.zoneVote.findMany({
+      where: { map, alias: { not: null } },
+      select: { zoneId: true, alias: true },
+      orderBy: { updatedAt: "desc" },
+    }),
   ]);
   const counts = new Map(groups.map((g) => [g.zoneId, g._count._all]));
+  const aliasesBy = new Map<number, string[]>();
+  const namedBy = new Map<number, number>();
+  for (const v of named) {
+    if (!v.alias) continue;
+    namedBy.set(v.zoneId, (namedBy.get(v.zoneId) ?? 0) + 1);
+    const arr = aliasesBy.get(v.zoneId) ?? [];
+    if (arr.length < ALIASES_PER_ZONE) arr.push(v.alias);
+    aliasesBy.set(v.zoneId, arr);
+  }
   const list: ZoneDTO[] = zones.map((z) => ({
     id: z.id,
     number: z.number,
@@ -245,6 +266,8 @@ export async function getMapState(voter: Voter | null, includeInactive = false, 
     points: parsePoints(z.points, map) ?? [],
     active: z.active,
     count: counts.get(z.id) ?? 0,
+    aliases: aliasesBy.get(z.id) ?? [],
+    named: namedBy.get(z.id) ?? 0,
   }));
   const counted = list.filter((z) => z.active);
   const total = counted.reduce((a, z) => a + z.count, 0);
