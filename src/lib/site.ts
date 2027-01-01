@@ -3,6 +3,11 @@ export const SITE_URL = process.env.SITE_URL ?? "http://localhost:3000";
 export const SITE_DESCRIPTION =
   "Aguante Vialito: sitio de hinchas del Club Deportivo Arturo Fernández Vial. Noticias, fotos, videos y comunidad aurinegra.";
 
+/** Único enlace de pago de los aportes voluntarios (Mercado Pago). El monto lo ingresa el visitante en Mercado Pago. */
+export const DONATION_PAYMENT_URL = "https://link.mercadopago.cl/agv";
+/** Página informativa de aportes. Menú, noticias y pie de página dirigen aquí. */
+export const DONATION_PAGE = "/apoyanos";
+
 export type NavItem = { label: string; href: string; children?: NavItem[] };
 
 export const NAV: NavItem[] = [
@@ -40,12 +45,13 @@ export const NAV: NavItem[] = [
   },
   { label: "Socios", href: "/socios" },
   { label: "Tienda", href: "/tienda" },
+  { label: "❤️ Apóyanos", href: "/apoyanos" },
   { label: "Contacto", href: "/contacto" },
 ];
 
 export const IMPLEMENTED = [
   "/", "/noticias", "/columnas", "/comunidad", "/comunidad/nosotros", "/club", "/club/historia", "/club/directorio", "/club/palmares", "/club/estadio",
-  "/plantel-profesional", "/futbol-joven", "/multimedia", "/multimedia/galerias", "/multimedia/galerias/camisetas", "/multimedia/videos", "/socios", "/tienda", "/contacto",
+  "/plantel-profesional", "/futbol-joven", "/multimedia", "/multimedia/galerias", "/multimedia/galerias/camisetas", "/multimedia/videos", "/socios", "/apoyanos", "/tienda", "/contacto",
 ];
 
 /** Interruptor general de los botones de compartir en redes. En false se ocultan en todo el sitio. */

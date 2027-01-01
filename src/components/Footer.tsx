@@ -49,6 +49,17 @@ export default function Footer() {
           <p className="mt-4 max-w-xs text-sm text-white/65">
             Sitio de hinchas del Club Deportivo Arturo Fernández Vial. Noticias, fotos, videos y comunidad aurinegra.
           </p>
+          <div className="mt-5">
+            <h2 className="font-display text-sm font-semibold uppercase tracking-[0.2em] text-gold-500">
+              Apoya este proyecto
+            </h2>
+            <p className="mt-2 max-w-xs text-sm text-white/65">
+              Tu colaboración nos ayuda a seguir compartiendo la pasión aurinegra.
+            </p>
+            <Link href="/apoyanos" className="mt-2 inline-block text-sm font-semibold text-white transition-colors hover:text-gold-500">
+              ❤️ Colabora con Aguante Vialito
+            </Link>
+          </div>
           {SHARE_ENABLED && (
             <div className="mt-5">
               <ShareButtons

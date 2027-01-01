@@ -5,6 +5,7 @@ import { fmtDateTime } from "@/components/NewsCard";
 import NewsImg from "@/components/NewsImg";
 import AdSlot from "@/components/AdSlot";
 import ShareButtons from "@/components/ShareButtons";
+import DonationCallout from "@/components/DonationCallout";
 import { getArticle } from "@/lib/news/queries";
 import { SHARE_ENABLED, SITE_NAME, SITE_URL } from "@/lib/site";
 
@@ -89,6 +90,7 @@ export default async function ArticlePage({ params }: Props) {
       <div className="mt-6 space-y-4 text-justify hyphens-auto text-lg leading-relaxed">
         {a.body?.split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>)}
       </div>
+      <DonationCallout />
       <AdSlot className="mt-8" />
       {SHARE_ENABLED && (
         <div className="mt-8">
