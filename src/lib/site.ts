@@ -33,6 +33,7 @@ export const NAV: NavItem[] = [
       { label: "Videos", href: "/multimedia/videos" },
       { label: "Galerías", href: "/multimedia/galerias" },
       { label: "Camisetas", href: "/multimedia/galerias/camisetas" },
+      { label: "Colección de hinchas", href: "/multimedia/coleccion-hinchas" },
     ],
   },
   {
@@ -52,7 +53,7 @@ export const NAV: NavItem[] = [
 
 export const IMPLEMENTED = [
   "/", "/noticias", "/columnas", "/comunidad", "/comunidad/nosotros", "/comunidad/mapa", "/comunidad/mapa-publico", "/club", "/club/historia", "/club/directorio", "/club/palmares", "/club/estadio",
-  "/plantel-profesional", "/futbol-joven", "/multimedia", "/multimedia/galerias", "/multimedia/galerias/camisetas", "/multimedia/videos", "/socios", "/apoyanos", "/tienda", "/contacto",
+  "/plantel-profesional", "/futbol-joven", "/multimedia", "/multimedia/galerias", "/multimedia/galerias/camisetas", "/multimedia/coleccion-hinchas", "/multimedia/videos", "/socios", "/apoyanos", "/tienda", "/contacto",
 ];
 
 /** Interruptor general de los botones de compartir en redes. En false se ocultan en todo el sitio. */

@@ -23,7 +23,8 @@ export default async function AdminVideos({ searchParams }: { searchParams: Prom
       <h1 className="font-display text-4xl font-bold uppercase">Administrar videos</h1>
       <p className="mt-2 text-sm">
         <Link href="/multimedia/videos" className="underline">Ver galería pública</Link> ·{" "}
-        <Link href="/admin/comunidad" className="underline">Administrar comunidad</Link>
+        <Link href="/admin/comunidad" className="underline">Administrar comunidad</Link> ·{" "}
+        <Link href="/admin/colecciones" className="underline">Colección de hinchas</Link>
       </p>
 
       {(sp.added || sp.known || sp.msg || sp.disc) && (

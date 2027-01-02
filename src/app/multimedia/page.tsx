@@ -21,6 +21,10 @@ export default function MultimediaPage() {
         <Link href="/multimedia/videos" className="font-semibold underline decoration-gold-500 decoration-2 underline-offset-4">
           Ir a Videos
         </Link>
+        {" · "}
+        <Link href="/multimedia/coleccion-hinchas" className="font-semibold underline decoration-gold-500 decoration-2 underline-offset-4">
+          Colección de hinchas
+        </Link>
       </p>
       <PhotoGallery count={12} />
     </PageShell>

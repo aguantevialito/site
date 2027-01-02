@@ -238,3 +238,52 @@ model ZoneVote {
   @@unique([map, voterKey])
   @@index([zoneId])
 }
+
+/// Coleccion de hinchas (Multimedia): material que un hincha envio y que SOLO el administrador publica.
+model FanCollection {
+  id                 String     @id @default(cuid())
+  title              String
+  /// objetos (objetos de coleccion) | fotos (fotografias) | videos
+  category           String     @default("objetos")
+  /// De que trata la coleccion
+  description        String
+  /// Nombre del aportador tal como se muestra en el sitio
+  contributorName    String
+  /// Contacto del aportador (correo, telefono o red social). Privado: solo lo ve el administrador.
+  contributorContact String     @default("")
+  /// Fecha en que el hincha envio el material
+  receivedAt         DateTime
+  published          Boolean    @default(false)
+  /// Foto de portada (FanMedia.id). Si es null se usa la primera imagen.
+  coverId            String?
+  /// Administrador que la cargo
+  createdById        String?
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+  items              FanMedia[]
+
+  @@index([published, receivedAt])
+}
+
+/// Elemento de una coleccion: imagen (guardada en la base, ya comprimida) o video (enlace a una plataforma).
+model FanMedia {
+  id           String        @id @default(cuid())
+  collectionId String
+  collection   FanCollection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  /// image | video
+  kind         String
+  caption      String        @default("")
+  sortOrder    Int           @default(0)
+  // Imagen: JPEG de hasta 1600 px sin metadatos (se quita el GPS) y miniatura de 480 px
+  width        Int?
+  height       Int?
+  data         Bytes?
+  thumb        Bytes?
+  // Video: youtube | tiktok | instagram | x
+  platform     String?
+  externalId   String?
+  url          String?
+  createdAt    DateTime      @default(now())
+
+  @@index([collectionId, sortOrder])
+}
